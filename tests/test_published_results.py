@@ -1,4 +1,4 @@
-"""Every number quoted in the thesis, to the precision at which it is printed."""
+"""Numbers quoted in the thesis and the README, to the precision at which they are printed."""
 
 import numpy as np
 import pytest
@@ -73,3 +73,15 @@ def test_blocks_with_repairs():
     assert rep.analyse(((3, 4),)).mttf == pytest.approx(183.9, abs=0.051)
     eigenvalues = np.sort(np.linalg.eigvals(rep.analyse(rep.SYSTEMS["extended"]).generator).real)
     assert eigenvalues[-2] == pytest.approx(-90)
+
+
+@pytest.mark.parametrize(
+    ("blocks", "mttf"),
+    [
+        (((1, 1, 2), (3, 4)), 7.54),
+        (((1, 2), (3, 3, 4)), 0.82),
+    ],
+)
+def test_fifth_pipe_in_each_block(blocks, mttf):
+    """Comparison in the README, not in the thesis: a repeated number is an identical copy."""
+    assert rep.analyse(blocks).mttf == pytest.approx(mttf, abs=5.1e-3)

@@ -42,6 +42,8 @@ flowchart LR
 
 The fourth pipe helps less than expected because the system is limited by the block of pipes 1 and 2, whose mean time to failure is 0.1840 years without repairs and 0.8179 with them. The representation shows this directly, since the lifetime of the system is a minimum over its two blocks. The most efficient way to improve reliability further is therefore to reinforce this first block, the weakest link, rather than the second.
 
+For example, with repairs, adding a copy of pipe 1 to the first block would raise the mean time to failure of the extended system from 0.81 to 7.54 years, while adding a copy of pipe 3 to the second block would leave it at 0.82. (This comparison was made after the thesis, with the same code.)
+
 ## Quick start
 
 With [uv](https://docs.astral.sh/uv/):
