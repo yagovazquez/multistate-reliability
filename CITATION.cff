@@ -17,6 +17,7 @@ preferred-citation:
       family-names: Vázquez Sánchez
   institution:
     name: University of Granada
+  month: 12
   year: 2026
   url: https://github.com/yagovazquez/multistate-reliability
   notes: English translation of "Modelos multi-estados en el campo de la Fiabilidad"

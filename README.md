@@ -5,7 +5,7 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-blue.svg)](LICENSE-CC-BY-4.0)
 
-Bachelor's thesis in Mathematics (University of Granada, 2026/2027, grade 9.5/10), with the Python code that produces all its results.
+Bachelor's thesis in Mathematics (University of Granada, December 2026, grade 9.5/10), with the Python code that produces all its results.
 
 **[Read the thesis (PDF)](thesis/thesis.pdf)** · **[See the slides (PDF)](slides/slides.pdf)**
 
