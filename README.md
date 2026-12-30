@@ -40,7 +40,7 @@ flowchart LR
   <img src="docs/images/reliability.png" width="560" alt="Reliability of the original and extended systems, with and without repairs">
 </p>
 
-The fourth pipe helps less than expected because the system is limited by the block of pipes 1 and 2, whose mean time to failure is 0.1840 years without repairs and 0.8179 with them. The representation shows this directly, since the lifetime of the system is a minimum over its two blocks.
+The fourth pipe helps less than expected because the system is limited by the block of pipes 1 and 2, whose mean time to failure is 0.1840 years without repairs and 0.8179 with them. The representation shows this directly, since the lifetime of the system is a minimum over its two blocks. The most efficient way to improve reliability further is therefore to reinforce this first block, the weakest link, rather than the second.
 
 ## Quick start
 
@@ -100,7 +100,7 @@ Chapter 2 covers ideas that also appear in probabilistic machine learning. A pha
 
 ## About this version
 
-The thesis was written and defended in Spanish as *Modelos multi-estados en el campo de la Fiabilidad*, supervised by Juan Eloy Ruiz Castro (Department of Statistics and Operations Research, University of Granada). This repository contains an English translation. The translation and the reorganisation of the code into this repository were done with the help of an AI assistant.
+The thesis was written and defended in Spanish as *Modelos multi-estados en el campo de la Fiabilidad*, supervised by Juan Eloy Ruiz Castro (Head of the Department of Statistics and Operations Research, University of Granada). This repository contains an English translation. The translation and the reorganisation of the code into this repository were done with the help of an AI assistant.
 
 ## Licence and citation
 
