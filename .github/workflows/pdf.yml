@@ -1,0 +1,30 @@
+name: PDF
+
+on:
+  push:
+    branches: [main]
+    paths: ["thesis/**", "slides/**", "src/**", ".github/workflows/pdf.yml"]
+  pull_request:
+    paths: ["thesis/**", "slides/**", "src/**", ".github/workflows/pdf.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile the thesis and the slides
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: |
+            thesis/thesis.tex
+            slides/slides.tex
+          work_in_root_file_dir: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pdf
+          path: |
+            thesis/thesis.pdf
+            slides/slides.pdf

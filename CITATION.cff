@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use this work, please cite the thesis below.
+title: Multi-State Models in Reliability
+type: software
+authors:
+  - given-names: Yago
+    family-names: Vázquez Sánchez
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/yagovazquez/multistate-reliability
+preferred-citation:
+  type: thesis
+  thesis-type: Bachelor's thesis
+  title: Multi-State Models in Reliability
+  authors:
+    - given-names: Yago
+      family-names: Vázquez Sánchez
+  institution:
+    name: University of Granada
+  year: 2026
+  url: https://github.com/yagovazquez/multistate-reliability
+  notes: English translation of "Modelos multi-estados en el campo de la Fiabilidad"
