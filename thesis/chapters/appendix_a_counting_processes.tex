@@ -1,0 +1,105 @@
+\chapter{Preliminaries on counting processes}
+\label{app:counting}
+
+This appendix gathers the $o(h)$ notation, the Poisson process and renewal processes, which are used in Chapters~\ref{ch:ctmc} and~\ref{ch:absorbing}. We follow \cite{Ross}.
+
+\section{The \texorpdfstring{$o(h)$}{o(h)} notation}
+
+\begin{definition}
+A function $f$ is $o(h)$ if
+\[
+\lim_{h\to 0}\frac{f(h)}{h}=0.
+\]
+\end{definition}
+
+That is, $f(h)$ tends to zero faster than $h$. The sum of two $o(h)$ functions and the product of an $o(h)$ function by a constant are also $o(h)$, since the limit of a sum is the sum of the limits and the limit of $cf(h)/h$ is $c$ times that of $f(h)/h$. This is why $o(h)$ is written for any function of this kind and identities such as $o(h)+o(h)=o(h)$ are used. For example, from the Taylor expansion of the exponential,
+\[
+1-e^{-\lambda h}-\lambda h=-\sum_{n\geq 2}\frac{(-\lambda h)^{n}}{n!},
+\]
+and each term of the series contains a factor $h^{2}$, so $1-e^{-\lambda h}=\lambda h+o(h)$. This is the identity that Chapter~\ref{ch:ctmc} uses for the probability of making a jump in an interval of length $h$.
+
+\section{Counting processes and the Poisson process}
+
+\begin{definition}
+A stochastic process $\{N(t),\ t\geq 0\}$ is a \emph{counting process} if $N(t)$ is the number of events that have occurred up to time $t$.
+\end{definition}
+
+Thus $N(t)$ takes non-negative integer values, is non-decreasing and, if $s<t$, $N(t)-N(s)$ is the number of events that occur in $(s,t]$. The process has \emph{independent increments} if the numbers of events in disjoint intervals are independent random variables, and it has \emph{stationary increments} if the distribution of $N(t+s)-N(s)$ does not depend on $s$.
+
+\begin{definition}
+\label{def:poisson}
+A counting process $\{N(t),\ t\geq 0\}$ is a \emph{Poisson process} of rate $\lambda>0$ if
+\begin{enumerate}
+\item $N(0)=0$;
+\item the process has independent and stationary increments;
+\item $P\{N(h)=1\}=\lambda h+o(h)$;
+\item $P\{N(h)\geq 2\}=o(h)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}
+\label{thm:poisson}
+If $\{N(t),\ t\geq 0\}$ is a Poisson process of rate $\lambda$, then for all $s,t\geq 0$ the random variable $N(t+s)-N(s)$ follows a Poisson distribution with parameter $\lambda t$.
+\end{theorem}
+
+\begin{proof}
+By stationarity of the increments and since $N(0)=0$, $N(t+s)-N(s)$ has the same distribution as $N(t)$, so it is enough to prove that $N(t)$ is Poisson with parameter $\lambda t$. Fix $u\geq 0$ and let
+\[
+g(t)=E\bigl[e^{-uN(t)}\bigr]
+\]
+be the Laplace transform of $N(t)$. Using first the independence of the increments and then their stationarity,
+\[
+g(t+h)=E\bigl[e^{-uN(t)}e^{-u(N(t+h)-N(t))}\bigr]
+=g(t)\,E\bigl[e^{-u(N(t+h)-N(t))}\bigr]
+=g(t)\,E\bigl[e^{-uN(h)}\bigr].
+\]
+Conditions~(iii) and~(iv) imply $P\{N(h)=0\}=1-\lambda h+o(h)$. Conditioning on whether $N(h)$ equals $0$, equals $1$ or is greater than or equal to $2$, and since $e^{-uN(h)}\leq 1$,
+\[
+E\bigl[e^{-uN(h)}\bigr]=1-\lambda h+o(h)+e^{-u}\bigl(\lambda h+o(h)\bigr)+o(h)
+=1-\lambda h+e^{-u}\lambda h+o(h).
+\]
+As $g(t)\leq 1$, we get $g(t+h)=g(t)\bigl(1-\lambda h+e^{-u}\lambda h\bigr)+o(h)$, that is,
+\[
+\frac{g(t+h)-g(t)}{h}=g(t)\,\lambda\bigl(e^{-u}-1\bigr)+\frac{o(h)}{h}.
+\]
+Letting $h\to 0$ we obtain $g'(t)=\lambda(e^{-u}-1)\,g(t)$, and since $g(0)=1$,
+\[
+g(t)=\exp\bigl\{\lambda t\,(e^{-u}-1)\bigr\}.
+\]
+If $Y$ is Poisson with parameter $\lambda t$,
+\[
+E\bigl[e^{-uY}\bigr]=\sum_{n=0}^{\infty}e^{-un}e^{-\lambda t}\frac{(\lambda t)^{n}}{n!}
+=\exp\bigl\{\lambda t\,(e^{-u}-1)\bigr\}.
+\]
+The Laplace transforms of $N(t)$ and $Y$ coincide for every $u\geq 0$, and since the Laplace transform determines the distribution of a non-negative random variable, $N(t)$ is Poisson with parameter $\lambda t$.
+\end{proof}
+
+Section~\ref{sec:birth-pure} arrives at the same law by a different route, viewing the Poisson process as a pure birth process with constant rates and solving its forward Kolmogorov equations.
+
+Let $T_1$ be the time of the first event and, for $n>1$, let $T_n$ be the time between the $(n-1)$-th and the $n$-th events. These are the \emph{interarrival times} of the process.
+
+\begin{proposition}
+\label{prop:poisson-exp}
+The interarrival times $T_1,T_2,\ldots$ of a Poisson process of rate $\lambda$ are independent random variables with exponential distribution of rate $\lambda$.
+\end{proposition}
+
+\begin{proof}
+The event $\{T_1>t\}$ occurs if and only if there are no events in $[0,t]$, so $P\{T_1>t\}=P\{N(t)=0\}=e^{-\lambda t}$. For $T_2$,
+\begin{align*}
+P\{T_2>t\mid T_1=s\}&=P\{\text{no events in }(s,s+t]\mid T_1=s\}\\
+&=P\{\text{no events in }(s,s+t]\}=e^{-\lambda t},
+\end{align*}
+where the second equality uses the independence of the increments and the third one their stationarity. Since the result does not depend on $s$, $T_2$ is exponential of rate $\lambda$ and independent of $T_1$. The same argument applies to each $T_n$.
+\end{proof}
+
+\section{Renewal processes}
+
+\begin{definition}
+Let $\{X_n,\ n\geq 1\}$ be a sequence of non-negative, independent random variables with common distribution $F$, where $F(0)<1$. Let $S_0=0$, $S_n=X_1+\cdots+X_n$ for $n\geq 1$ and
+\[
+N(t)=\sup\{n\geq 0:\ S_n\leq t\}.
+\]
+The counting process $\{N(t),\ t\geq 0\}$ is called a \emph{renewal process}, and the $X_n$ are its interarrival times.
+\end{definition}
+
+By Proposition~\ref{prop:poisson-exp}, the Poisson process of rate $\lambda$ is the renewal process with exponential interarrival times of rate $\lambda$. If the interarrival times are phase-type, we obtain the phase-type renewal process of Example~\ref{ex:PH-MAP}, which is a particular case of a MAP.

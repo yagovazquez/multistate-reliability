@@ -1,0 +1,301 @@
+\chapter{Multi-state systems in reliability}
+\label{ch:mss}
+
+The previous chapters have developed the language of continuous-time Markov chains (CTMCs), phase-type distributions and Markovian arrival processes. In reliability, that language applies naturally to systems whose performance is not reduced to ``works'' or ``fails'', but admits several intermediate levels of capacity, speed or quality of service. Such systems are called \emph{multi-state systems} (MSS).
+
+The aim of this chapter is to introduce the generic model of an MSS, the associated reliability measures and, above all, the Markovian evaluation of elements and of complete systems. We mainly follow \cite{Lisnianski} for the general framework and the measures, and \cite{Levitin} for the structural interpretation (series, parallel and structure function). The notation for rates and generators is consistent with Chapter~\ref{ch:ctmc}.
+
+%----------------------------------------------------------------------
+\section{Introduction}
+\label{sec:mss-intro}
+%----------------------------------------------------------------------
+
+Classical binary reliability describes each component and the system by two states, perfect functioning and total failure. That dichotomy is insufficient in many real systems. A data transmission line may offer different speeds depending on the number of active channels. A $k$-out-of-$n$ system with identical units has $n+1$ performance levels depending on how many units are operational.
+
+A system is said to be multi-state when its output performance takes a finite number of distinct values, called \emph{performance rates} or \emph{performance levels}. An MSS is usually composed of elements which may, in turn, be multi-state. The binary case is included as the simplest MSS, with only two performance rates \cite{Lisnianski,Levitin}.
+
+Progressive degradation (minor failures), sudden failures (major failures), repair and external demand (the required level of service) turn the evolution of performance into a stochastic process. When the sojourn times are exponential, that process is a CTMC, and the tools of Chapters~\ref{ch:ctmc} and~\ref{ch:absorbing} make it possible to compute availabilities, times to failure and deviations from demand algorithmically.
+
+%----------------------------------------------------------------------
+\section[Markovian modelling of multi-state systems]{Markov chains in the modelling of multi-state systems}
+\label{sec:mss-markov}
+%----------------------------------------------------------------------
+
+\subsection{Definition and properties}
+\label{sec:mss-def}
+
+The analysis of an MSS requires answering three questions, in this order. First, how the performance of each element is described. Second, how the performance of the system is obtained from that of its elements. Third, when we consider that the system ``complies'' and which numerical quantities summarise its behaviour. The first two build the generic model. The third one introduces the demand and the reliability measures \cite{Lisnianski,Levitin}.
+
+\subsubsection*{From the element to the system}
+
+We start with a single element. In the binary framework two labels are enough, operational or failed. Here we want to distinguish nuances. A generator may deliver $100\,\mathrm{MW}$, $60\,\mathrm{MW}$ or $0\,\mathrm{MW}$. Each label is associated with a measurable quantity, the \emph{performance rate} (capacity, speed, flow, etc.).
+
+Formally, element $j$ of a system with $n$ elements has $k_j$ states. State $i$ corresponds to the rate $g_{ji}$. The set
+\[
+\mathbf{g}_j=\{g_{j1},\ldots,g_{jk_j}\}
+\]
+contains all the possible levels of element $j$. At each time $t\geq 0$ the element is in one and only one of these states, so its performance $G_j(t)$ is a random variable with values in $\mathbf{g}_j$. The probabilities
+\[
+p_{ji}(t)=P\{G_j(t)=g_{ji}\},\qquad i=1,\ldots,k_j,
+\]
+satisfy $\sum_{i=1}^{k_j}p_{ji}(t)=1$. The collection of pairs $\{(g_{ji},p_{ji}(t))\}_{i=1}^{k_j}$ is the \emph{performance distribution} of element $j$ at time $t$ \cite{Lisnianski}.
+
+The binary case is recovered effortlessly. If the element has nominal performance $g^{*}$ when it works and $0$ when it fails, and if $p(t)$ is the probability of being operational, then $\mathbf{g}_b=\{0,g^{*}\}$ with probabilities $\{1-p(t),\,p(t)\}$. The multi-state model does not replace the binary one; it contains it.
+
+So far we have described each part separately. The system, however, has its own output performance, which we denote by $G(t)$. That value is not independent of the parts. It is completely determined once $G_1(t),\ldots,G_n(t)$ are known. We therefore need a rule that translates the combination of performances of the elements into the performance of the whole. That rule is the structure function.
+
+\begin{definition}
+\label{def:structure-MSS}
+Let $L_n=\mathbf{g}_1\times\cdots\times\mathbf{g}_n$ be the space of possible combinations of performances of the elements, and let $M=\{g_1,\ldots,g_K\}$ be the set of values that the performance of the system can take. The map
+\[
+\phi\colon L_n\to M,\qquad
+G(t)=\phi\bigl(G_1(t),\ldots,G_n(t)\bigr),
+\]
+is called the \emph{structure function} of the MSS.
+\end{definition}
+
+The function $\phi$ is the multi-state analogue of the binary structure $\{0,1\}^n\to\{0,1\}$. It can be specified by a formula, by a table that enumerates all the combinations, or by an algorithm. The \emph{generic model} of an MSS consists precisely of the performance distributions of the $n$ elements together with $\phi$ \cite{Lisnianski,Levitin}. Once both are known, the process $G(t)$ is determined.
+
+\subsubsection*{Series and parallel structures}
+
+Before writing formulas it is worth specifying what is meant by series and parallel connection. In binary reliability the meaning is logical. A system is \emph{in series} when the total failure of any of its elements causes the failure of the whole. This amounts to requiring all the elements to be operational for the system to be so. A system is \emph{in parallel} when the whole fails only if all the elements fail. One working element is enough for the system to work.
+
+In an MSS these ideas are enriched because performance is no longer a single bit. The connection also describes how performance rates are combined when several elements collaborate \cite{Levitin}.
+
+\paragraph{Series.}
+Saying that the elements are in series means that the process of interest goes through each of them successively. The total failure of any of them (zero performance) cancels that of the system, as in the binary case. When performance is measured as a flow capacity (transmitted power, flow of a fluid, tonnes per minute on a conveyor), the slowest or narrowest element acts as a bottleneck. The capacity of the whole is that of the weakest link,
+\begin{equation}
+\label{eq:series-capacity}
+\phi(G_1,\ldots,G_n)=\min\{G_1,\ldots,G_n\}.
+\end{equation}
+A typical example is a coal transportation chain feeding a boiler. The coal goes through a feeder, conveyors and an elevator, in that order. The amount reaching the boiler per unit of time cannot exceed that of the segment with the smallest capacity.
+
+If, instead, performance is measured by a processing time (control systems, computation stages), the tasks are executed one after another and the total time is the sum of the partial times. If performance is measured by speeds (inverses of times), the total failure of an element is equivalent to zero speed and, again, brings down the complete system.
+
+\paragraph{Parallel.}
+Saying that the elements are in parallel means that the task can be carried out through any of them, or shared among several. The system only suffers total failure when all the elements are in total failure. If, in addition, there is load sharing and performance is a flow capacity, the flows add up,
+\begin{equation}
+\label{eq:parallel-capacity}
+\phi(G_1,\ldots,G_n)=\sum_{j=1}^{n}G_j.
+\end{equation}
+Several conveyors feeding the same boiler, or several processors sharing the same job, fit this description. The joint intensity is the sum of the individual intensities \cite{Levitin}.
+
+In practice, series and parallel structures are combined. The following example shows how the structure function captures that composition.
+
+\begin{example}[Fluid transmission]
+\label{ex:pipes}
+Three pipes connect a source $C$ with a destination $E$. Between $C$ and an intermediate node $D$ there are two pipes in parallel, with capacities $G_1(t)\in\{0,1.5\}$ and $G_2(t)\in\{0,2\}$ (flow per minute). Between $D$ and $E$ there is a third pipe, with three levels $G_3(t)\in\{0,1.8,4\}$.
+
+The segment $C$--$D$ is parallel. The flow that reaches $D$ is $G_1(t)+G_2(t)$. The segment $D$--$E$ is in series with the previous one. The flow that finally reaches $E$ cannot exceed either what reaches $D$ or the capacity of the third pipe. Therefore
+\[
+G(t)=\phi\bigl(G_1(t),G_2(t),G_3(t)\bigr)
+=\min\bigl\{G_1(t)+G_2(t),\,G_3(t)\bigr\}.
+\]
+The expression combines~\eqref{eq:parallel-capacity} in the first argument of the minimum and~\eqref{eq:series-capacity} between that result and $G_3(t)$ \cite{Lisnianski,Levitin}.
+\end{example}
+
+\subsubsection*{Relevance, coherence and homogeneity}
+
+Not every element that appears in a diagram deserves to be in the model. An element $j$ is \emph{relevant} if there is some configuration of the remaining elements for which changing the state of $j$ modifies the performance of the system. That is, there exist performances of the remaining elements and two values $g_{jk}\neq g_{jm}$ such that
+\[
+\phi(G_1,\ldots,g_{jk},\ldots,G_n)
+\neq
+\phi(G_1,\ldots,g_{jm},\ldots,G_n).
+\]
+If the inequality is never attained, the element is irrelevant. Its state does not influence $G(t)$ and it can be removed without altering the analysis \cite{Lisnianski}.
+
+The MSS is said to be \emph{coherent} when all its elements are relevant and $\phi$ is non-decreasing in each argument. Improving the performance of one part cannot worsen that of the whole. In a coherent system, the maximum of $G$ is attained when all the elements are in their best state, and the minimum when all of them are in the worst one \cite{Lisnianski,Levitin}.
+
+Finally, the MSS is \emph{homogeneous} if each element and the system have the same number of distinct states. Binary systems are homogeneous. In real applications, homogeneity is the exception. It is enough for two elements to have different sets $\mathbf{g}_j$ for the number of states of the system to differ from that of each part \cite{Lisnianski}.
+
+\subsubsection*{Demand, acceptable states and measures}
+
+So far $G(t)$ describes what the system \emph{delivers}. In reliability, what is \emph{required} of it also matters. That requirement is the \emph{demand} $W(t)$, an external process that takes values in a finite set $\mathbf{w}=\{w_1,\ldots,w_M\}$. Examples are the power requested by consumers or the minimum flow that must reach $E$ in Example~\ref{ex:pipes}.
+
+Comparing supply and demand decides whether the current state is acceptable. We introduce an acceptability function $F(G(t),W(t))$ with the convention that functioning is acceptable if and only if $F(G(t),W(t))\geq 0$. The most frequent criterion is
+\begin{equation}
+\label{eq:acceptability}
+F(G,W)=G-W.
+\end{equation}
+The system is acceptable when its performance does not fall below the demand \cite{Lisnianski,Levitin}. The state space is thus partitioned into acceptable and unacceptable states. Entering the unacceptable region constitutes a failure.
+
+If the MSS can only cross that border once, we speak of non-repairable systems, or of interest up to the first failure. If it can leave and enter again, the system is repairable.
+
+The basic time variables are the time to first failure $T_f$, the time between consecutive failures and the number of entries into the unacceptable region over a horizon $[0,T]$. From $T_f$ we define the reliability function
+\begin{equation}
+\label{eq:R-MSS}
+R(t)=P\bigl\{T_f\geq t\bigm| F(G(0),W(0))\geq 0\bigr\}
+\end{equation}
+and the mean time to failure $\mathrm{MTTF}=E[T_f]$ \cite{Lisnianski}. The quantity $R(t)$ answers the question of whether the system has remained acceptable during the whole interval $[0,t]$.
+
+At a fixed time, or in the stationary regime, a different question is of interest. What is the probability of being acceptable now, regardless of the history? Let $p_i(t)=P\{G(t)=g_i\}$. The \emph{instantaneous availability} with respect to a constant demand $w$ is
+\begin{equation}
+\label{eq:A-inst}
+A(t,w)=\sum_{i=1}^{K}p_i(t)\,1_{\{F(g_i,w)\geq 0\}}.
+\end{equation}
+If the limiting distribution $p_i=\lim_{t\to\infty}p_i(t)$ exists, the stationary availability is
+\begin{equation}
+\label{eq:A-inf}
+A_{\infty}(w)=\sum_{i=1}^{K}p_i\,1_{\{F(g_i,w)\geq 0\}}.
+\end{equation}
+With the acceptability criterion~\eqref{eq:acceptability}, both reduce to summing the probabilities of the states with $g_i\geq w$.
+
+Finally, it is useful to measure not only whether the demand is met, but by how much it is met or missed. The instantaneous mean performance and the \emph{mean performance deficiency} are
+\begin{equation}
+\label{eq:G-D}
+E[G(t)]=\sum_{i=1}^{K}g_i\,p_i(t),
+\qquad
+D(t,w)=\sum_{i=1}^{K}p_i(t)\max\{w-g_i,0\}.
+\end{equation}
+In the stationary regime we write $G_{\infty}=\sum_i p_i g_i$ and $D_{\infty}(w)=\sum_i p_i\max\{w-g_i,0\}$. The integral $\int_0^{T}D(t,w)\,dt$ represents, for example, the energy not supplied over a horizon $T$ when $G$ is a power \cite{Lisnianski}.
+
+\begin{remark}
+The availability $A(t,w)$ measures the probability of meeting the demand at time $t$, without requiring that no failure has occurred before. The reliability $R(t)$ requires never having entered the unacceptable region up to $t$. For non-repairable elements both notions coincide. For repairable elements, $A(t,w)$ can recover after a failure, whereas $R(t)$ cannot.
+\end{remark}
+
+\subsection{Markov models for evaluating the reliability of multi-state elements}
+\label{sec:mss-elements}
+
+We fix a single multi-state element and omit the index $j$. The set of performance rates $\mathbf{g}=\{g_1,\ldots,g_k\}$ is ordered so that $g_{i+1}\geq g_i$. State $k$ is the one with maximum performance and state $1$ the one with minimum performance (often total failure, $g_1=0$). The process $\{X(t),\ t\geq 0\}$ with $X(t)\in\{1,\ldots,k\}$ records the state, and $G(t)=g_{X(t)}$. Under the assumption of exponential sojourn times, $\{X(t)\}$ is a CTMC with generator $\mathbf{Q}=(q_{ij})_{1\leq i,j\leq k}$ in the notation of Chapter~\ref{ch:ctmc}.
+
+\subsubsection*{Non-repairable element}
+
+In a non-repairable element there is only degradation. A \emph{minor failure} produces a jump from $i$ to $i-1$. If jumps to states $j<i-1$ can also occur, we speak of \emph{major failures}. When there are only minor failures, $\{X(t)\}$ is a pure death process. Let $\lambda_{i,i-1}>0$ denote the transition rate from $i$ to $i-1$, $i=2,\ldots,k$. Then $q_{i,i-1}=\lambda_{i,i-1}$, $v_i=\lambda_{i,i-1}$ for $i\geq 2$, and state $1$ is absorbing ($v_1=0$). The forward Kolmogorov equations for $p_i(t)=P\{X(t)=i\}$ reduce to
+\begin{equation}
+\label{eq:death-pure}
+\begin{aligned}
+p_k'(t)&=-\lambda_{k,k-1}\,p_k(t),\\
+p_i'(t)&=\lambda_{i+1,i}\,p_{i+1}(t)-\lambda_{i,i-1}\,p_i(t),
+\qquad i=2,\ldots,k-1,\\
+p_1'(t)&=\lambda_{2,1}\,p_2(t),
+\end{aligned}
+\end{equation}
+with the usual initial condition $p_k(0)=1$ (starting in the best state) \cite{Lisnianski}.
+
+If the demand is constant and $g_i<w\leq g_{i+1}$, the acceptable states are $\{i+1,\ldots,k\}$. The reliability function (which here coincides with the instantaneous availability) is
+\begin{equation}
+\label{eq:Ri-norep}
+R_i(t)=1-\sum_{j=1}^{i}p_j(t)=\sum_{j=i+1}^{k}p_j(t).
+\end{equation}
+The mean time until falling below $w$, starting from $k$, is the sum of the mean sojourn times in the acceptable states,
+\begin{equation}
+\label{eq:MTTF-minor}
+\mathrm{MTTF}_i=\sum_{j=i+1}^{k}\frac{1}{\lambda_{j,j-1}}.
+\end{equation}
+The measures~\eqref{eq:G-D} are obtained by substituting the $p_j(t)$ into the corresponding formulas.
+
+\begin{note}
+The time to absorption in state $1$ (or until entering $\{1,\ldots,i\}$) is a phase-type variable in the sense of Chapter~\ref{ch:absorbing}. The generator restricted to the transient states is the submatrix of $\mathbf{Q}$ on $\{i+1,\ldots,k\}$, and $R_i(t)$ admits the matrix expression $R_i(t)=\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e}$ characteristic of PH distributions.
+\end{note}
+
+When there are major failures, the generator includes rates $\lambda_{i,j}$ with $j<i-1$. The system of forward equations is written in the general form $p'(t)=p(t)\mathbf{Q}$ of Chapter~\ref{ch:ctmc}, and the measures~\eqref{eq:Ri-norep} and~\eqref{eq:G-D} remain valid. Formula~\eqref{eq:MTTF-minor} no longer applies, but the $\mathrm{MTTF}$ is recovered by integrating $R_i(t)$ or through the PH mean $-\boldsymbol{\alpha}\mathbf{T}^{-1}\mathbf{e}$.
+
+\subsubsection*{Repairable element}
+
+In a repairable element, degradations (rates $\lambda_{i,j}$, $j<i$) coexist with repairs (rates $\mu_{j,i}$, $i>j$). The case with jumps only between adjacent states is a birth and death process. In the general case, the generator $\mathbf{Q}$ has
+\[
+q_{ij}=\lambda_{i,j}\quad(j<i),
+\qquad
+q_{ij}=\mu_{i,j}\quad(j>i),
+\qquad
+q_{ii}=-v_i=-\sum_{j\neq i}q_{ij}.
+\]
+The state probabilities satisfy $p'(t)=p(t)\mathbf{Q}$. If the chain is irreducible on the finite space $\{1,\ldots,k\}$, there is a stationary distribution $\pi$ characterised by the balance equations $\pi\mathbf{Q}=\mathbf{0}$ and $\pi\mathbf{e}=1$, already seen in Chapter~\ref{ch:ctmc}.
+
+For a constant demand with $g_i<w\leq g_{i+1}$, the instantaneous availability is
+\begin{equation}
+\label{eq:A-elem}
+A_i(t)=\sum_{e=i+1}^{k}p_e(t),
+\end{equation}
+and in the stationary regime $A_{i,\infty}=\sum_{e=i+1}^{k}\pi_e$. The mean performance and the deficiency are computed as in~\eqref{eq:G-D}.
+
+The reliability function $R_i(t)$ requires an auxiliary model. The unacceptable states $\{1,\ldots,i\}$ are merged into a single absorbing state $0$, and the repair rates that would leave $0$ are set to zero. From each acceptable state $m>i$, the absorption rate is
+\begin{equation}
+\label{eq:lambda-m0}
+\lambda_{m,0}=\sum_{j=1}^{i}\lambda_{m,j}.
+\end{equation}
+If $\tilde{p}_0(t)$ is the probability of having been absorbed, then
+\begin{equation}
+\label{eq:Ri-rep}
+R_i(t)=1-\tilde{p}_0(t)=\sum_{j=i+1}^{k}\tilde{p}_j(t),
+\end{equation}
+where the $\tilde{p}_j$ solve the forward equations of the modified generator. The mean time to first failure is
+\begin{equation}
+\label{eq:MTTF-int}
+\mathrm{MTTF}_i=\int_0^{\infty}R_i(t)\,dt,
+\end{equation}
+once again a phase-type mean over the acceptable states \cite{Lisnianski}.
+
+\begin{example}[Processing unit with four levels]
+\label{ex:dataproc}
+A unit admits speeds $g_4=100$, $g_3=80$, $g_2=50$, $g_1=0$ (operations per second) and evolves according to minor and major failure rates
+\[
+\begin{aligned}
+\lambda_{4,3}&=2,&
+\lambda_{3,2}&=1,&
+\lambda_{2,1}&=0.7,\\
+\lambda_{4,2}&=0.3,&
+\lambda_{4,1}&=0.1,&
+\lambda_{3,1}&=0.4,
+\end{aligned}
+\]
+and repair rates
+\[
+\begin{aligned}
+\mu_{3,4}&=100,&
+\mu_{2,3}&=80,&
+\mu_{1,2}&=50,\\
+\mu_{2,4}&=45,&
+\mu_{1,3}&=40,&
+\mu_{1,4}&=32,
+\end{aligned}
+\]
+in inverse units of time. For constant demand $w=60$ we have $g_2<w\leq g_3$, so the acceptable states are $\{3,4\}$. The instantaneous availability is $A_2(t)=p_3(t)+p_4(t)$. For the reliability, $\{1,2\}$ are merged into an absorbing state $0$ with
+\[
+\lambda_{4,0}=\lambda_{4,1}+\lambda_{4,2},\qquad
+\lambda_{3,0}=\lambda_{3,1}+\lambda_{3,2},
+\]
+and repairs from $0$ are forbidden. The scheme is that of \cite{Lisnianski}.
+\end{example}
+
+\subsection{Markov models for evaluating the reliability of multi-state systems}
+\label{sec:mss-systems}
+
+When the MSS has $n$ multi-state elements, each combination of states of the elements defines a state of the system. The total number of states is
+\[
+K=k_1 k_2\cdots k_n.
+\]
+If the elements evolve independently and there are no simultaneous transitions of two different elements, the state process of the system is a CTMC whose generator is built from the individual generators and the structure function $\phi$ \cite{Lisnianski}.
+
+\subsubsection*{Construction of the system generator}
+
+Let $\mathbf{s}=(s_1,\ldots,s_n)$ denote a state of the system, where $s_j\in\{1,\ldots,k_j\}$ is the state of element $j$, and let
+\[
+g(\mathbf{s})=\phi(g_{1 s_1},\ldots,g_{n s_n})
+\]
+be the output performance. A transition from $\mathbf{s}$ can only alter the state of a single element. If element $j$ moves from $s_j=m$ to $s_j=f$ at rate $q_{mf}^{(j)}$ (failure if $f<m$, repair if $f>m$), the system moves from $\mathbf{s}$ to the state $\mathbf{s}'$ that coincides with $\mathbf{s}$ except in coordinate $j$, and the corresponding entry of the system generator is
+\begin{equation}
+\label{eq:Q-system}
+q_{\mathbf{s},\mathbf{s}'}=q_{mf}^{(j)}.
+\end{equation}
+The diagonal entries are fixed by conservation of rows, $q_{\mathbf{s},\mathbf{s}}=-v_{\mathbf{s}}=-\sum_{\mathbf{s}'\neq\mathbf{s}}q_{\mathbf{s},\mathbf{s}'}$. The algorithmic procedure consists in enumerating the $K$ combinations, evaluating $g(\mathbf{s})$ through $\phi$, and filling in $\mathbf{Q}$ by going through the pairs of states that differ in exactly one element \cite{Lisnianski}.
+
+The probabilities $p_{\mathbf{s}}(t)$ satisfy the forward equations $p'(t)=p(t)\mathbf{Q}$. For constant demand $w$, the instantaneous availability, the mean performance and the mean deficiency of the MSS are
+\begin{equation}
+\label{eq:measures-MSS}
+\begin{aligned}
+A(t,w)&=\sum_{\mathbf{s}}p_{\mathbf{s}}(t)\,1_{\{g(\mathbf{s})\geq w\}},\\
+E[G(t)]&=\sum_{\mathbf{s}}g(\mathbf{s})\,p_{\mathbf{s}}(t),\\
+D(t,w)&=\sum_{\mathbf{s}}p_{\mathbf{s}}(t)\max\{w-g(\mathbf{s}),0\}.
+\end{aligned}
+\end{equation}
+In the stationary regime the $p_{\mathbf{s}}(t)$ are replaced by the solution $\pi$ of $\pi\mathbf{Q}=\mathbf{0}$, $\pi\mathbf{e}=1$, when it exists.
+
+The reliability function of the system is obtained, as for the repairable element, by merging all the states with $g(\mathbf{s})<w$ into an absorbing state $0$ and setting to zero the repairs that would leave it. The absorption rate from an acceptable state $\mathbf{s}$ is the sum of the rates towards unacceptable states. Then $R(t)=1-\tilde{p}_0(t)$.
+
+\begin{example}[Pipeline system, continued]
+\label{ex:pipes-continued}
+Let us return to Example~\ref{ex:pipes}. Elements $1$ and $2$ are binary and repairable. Element $3$ has three states with only minor failures and repairs. The state space of the system has $K=2\cdot 2\cdot 3=12$ states. The structure function $\phi=\min\{G_1+G_2,G_3\}$ assigns an output performance to each combination. For a demand $w=1$, the states with $g(\mathbf{s})<1$ are declared unacceptable. The $12\times 12$ generator is built by means of~\eqref{eq:Q-system}. The measures~\eqref{eq:measures-MSS} and the reliability by absorption are computed by solving the corresponding differential system \cite{Lisnianski}. Chapter~\ref{ch:application} takes up this example again, extended with a fourth pipe.
+\end{example}
+
+It is worth closing the chapter by bringing together the two parts of the analysis. On the one hand, the structure function $\phi$ and the demand $w$ determine, for each combination of states of the elements, which performance the system delivers and whether that performance is acceptable. That part does not yet involve time. On the other hand, the CTMC built from the failure and repair rates describes how the occupation of those states evolves. Once the probabilities $p_{\mathbf{s}}(t)$ or $\pi_{\mathbf{s}}$ are known, the measures of availability, mean performance and deficiency are obtained by summing over the appropriate states. If what matters is the time to the first failure, the same scheme is applied to an auxiliary chain in which the unacceptable region has become absorbing.

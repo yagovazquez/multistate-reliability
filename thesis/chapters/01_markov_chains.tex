@@ -1,0 +1,465 @@
+\chapter{Continuous-time Markov chains}
+\label{ch:ctmc}
+
+This chapter defines continuous-time Markov chains (CTMCs), an extension of their discrete counterpart that allows us to analyse rigorously those situations in which not only the relative order of the state changes matters, but also the exact moment at which they occur.
+
+Once the object of study has been defined, we turn to its most relevant properties, in the following order: first the local behaviour (infinitesimal intervals and rates), then the evolution in differential form (Kolmogorov equations), next the algebraic description (generator matrix $\mathbf{Q}$ and classification of states) and, finally, the asymptotic regime (limiting distributions).
+
+We mainly follow the notation of \cite{Ross}, although we also rely on \cite{Anderson}.
+
+%----------------------------------------------------------------------
+\section{Introduction and definitions}
+\label{sec:ctmc-intro}
+%----------------------------------------------------------------------
+
+Let $\{X(t),\ t\geq 0\}$ be a stochastic process with finite or countable state space $E\subseteq\{0,1,2,\ldots\}$. We say that it is a continuous-time Markov chain if, for all $s,t\geq 0$, all states $i,j\in E$ and every trajectory $x(u)$ with $0\leq u<s$,
+\begin{equation}
+\label{eq:markov-ct}
+\begin{aligned}
+&P\bigl\{X(t+s)=j\mid X(s)=i,\ X(u)=x(u),\ 0\leq u<s\bigr\}\\
+&\qquad = P\bigl\{X(t+s)=j\mid X(s)=i\bigr\}.
+\end{aligned}
+\end{equation}
+In other words, the path that $X(u)$ has followed to reach the current state is irrelevant; we only need to know the current state $X(s)$. Put differently: ``given the present, past and future are independent''.
+
+If, in addition, the conditional probability does not depend on $s$, the process is said to be homogeneous (or stationary). This means that we do not need to know the moment at which the events occur: it is enough to know the time elapsed between them. From now on we work with homogeneous CTMCs, which allows us to define the following function, called the transition probability:
+\[
+p_{ij}(t) := P\bigl\{X(t)=j\mid X(0)=i\bigr\},
+\qquad i,j\in E,\ t\geq 0.
+\]
+The matrix $\mathbf{P}(t)=(p_{ij}(t))_{i,j\in E}$ is called the transition probability matrix. Clearly $p_{ij}(t)\geq 0$ and $\sum_{j\in E}p_{ij}(t)\leq 1$; when equality holds for every $i$ and $t$ (staying in $i$ or moving to any other state covers all possible cases at any time $t$), the transition probability matrix is said to be stochastic.
+
+The Markov property has an immediate consequence for the sojourn time. Fix a state $i$ and let $T_i$ be the time that the process stays in $i$ before jumping to another state. Then
+\[
+P\{T_i>s+t\mid T_i>s\}=P\{T_i>t\},
+\qquad s,t\geq 0.
+\]
+Thus $T_i$ has the memoryless property and, therefore, its distribution is exponential. We denote by $v_i\in[0,+\infty]$ its rate (the exit rate), so that $E[T_i]=1/v_i$ when $v_i\in(0,+\infty)$. If $v_i=0$, state $i$ is absorbing; if $v_i=+\infty$, it is called instantaneous. In the applications of interest here all states will be stable ($v_i<+\infty$).
+
+These observations lead to an equivalent description, very useful in practice \cite{Ross}: a CTMC is a process that
+\begin{enumerate}
+\item stays in each state $i$ for an exponential time of rate $v_i$;
+\item on leaving $i$, jumps to $j\neq i$ with probability $p_{ij}$, where $p_{ii}=0$ and $\sum_{j\neq i}p_{ij}=1$ (if $v_i>0$).
+\end{enumerate}
+The sojourn time in $i$ and the next state visited are independent: if they were not, the time already spent in $i$ would carry information about the future jump and the Markov property would be broken.
+
+\begin{remark}
+According to this description, the CTMC is determined by two structures: a family of rates $\{v_i\}_{i\in E}$, which tells how long the process stays in each state before moving on, and a matrix of jump probabilities $\mathbf{P}=(p_{ij})_{i,j\in E}$ of the embedded jump chain (the discrete Markov chain that remains if we ignore the moment at which each jump occurs), which tells where the process jumps when the time comes.
+\end{remark}
+
+The quantities
+\begin{equation}
+\label{eq:qij-ross}
+q_{ij} := v_i p_{ij},\qquad i\neq j,
+\end{equation}
+are called instantaneous transition rates. Since $v_i=\sum_{j\neq i}q_{ij}$, knowing the $q_{ij}$ is enough to recover both the exit rates and the jump probabilities:
+\[
+v_i=\sum_{j\neq i}q_{ij},
+\qquad
+p_{ij}=\frac{q_{ij}}{v_i}\quad (v_i>0).
+\]
+Intuitively, $q_{ij}\,h+o(h)$ is the probability of moving from $i$ to $j$ in a small interval of length $h$, and $1-v_i h+o(h)$ is the probability of remaining in $i$. The notation $o(h)$ and its elementary properties are collected in Appendix~\ref{app:counting}.
+
+\begin{example}[Two-stage maintenance]
+\label{ex:two-stage}
+Consider a maintenance station for a piece of critical equipment. Requests for intervention arrive according to a Poisson process of rate $\lambda$ (see Appendix~\ref{app:counting}). Each intervention consists of two successive stages: a diagnosis (exponential time of rate $\mu_1$) and a repair or adjustment (exponential time of rate $\mu_2$). Because of capacity constraints, a request is admitted only if the station is completely free. A natural state space is $\{0,1,2\}$, where $0$ means that the station is free (equipment in service), $1$ that the equipment is under diagnosis and $2$ that it is under repair. Then
+\[
+v_0=\lambda,\quad v_1=\mu_1,\quad v_2=\mu_2,
+\qquad
+p_{01}=p_{12}=p_{20}=1,
+\]
+and the only positive rates are $q_{01}=\lambda$, $q_{12}=\mu_1$ and $q_{20}=\mu_2$.
+\end{example}
+
+\begin{example}[Birth and death process and Poisson process]
+A particularly relevant subclass is that of birth and death processes. State $n$ represents, for instance, the number of failed units or the degradation level of a system, and only jumps to $n+1$ (a new failure or a deterioration, rate $\lambda_n$) or to $n-1$ (a repair or a recovery, rate $\mu_n$, with $\mu_0=0$) are possible. In our notation,
+\begin{align*}
+v_0&=\lambda_0, &
+v_n&=\lambda_n+\mu_n\ (n\geq 1),\\
+p_{0,1}&=1, &
+p_{n,n+1}&=\frac{\lambda_n}{\lambda_n+\mu_n}, &
+p_{n,n-1}&=\frac{\mu_n}{\lambda_n+\mu_n}.
+\end{align*}
+The Poisson process of rate $\lambda$ is the particular case $\lambda_n=\lambda$, $\mu_n=0$ (failures accumulate without repair). A repair shop with a single technician and Poisson arrivals of failed units corresponds to $\lambda_n=\lambda$ and $\mu_n=\mu$ for all $n\geq 1$. If there are $s$ identical technicians of rate $\mu$, the repair rates become $\mu_n=\min(n,s)\mu$.
+
+The justification for $p_{n,n+1}=\lambda_n/(\lambda_n+\mu_n)$ is that the minimum of two exponentials of rates $\lambda_n$ and $\mu_n$ is exponential of rate $\lambda_n+\mu_n$, and the probability that the failure wins the race is precisely $\lambda_n/(\lambda_n+\mu_n)$.
+\end{example}
+
+In what follows we keep the notation of \cite{Ross}: $v_i$ for the exit rate, $p_{ij}$ for the embedded jump chain and $q_{ij}=v_i p_{ij}$ for the instantaneous rates. When matrix language is more convenient, we write $q_{ii}=-v_i$ and gather everything in the matrix $\mathbf{Q}$.
+
+%----------------------------------------------------------------------
+\section{Kolmogorov equations}
+\label{sec:kolmogorov}
+%----------------------------------------------------------------------
+
+The functions $p_{ij}(t)$ cannot be chosen freely: the Markov property imposes relations between their values at different times. The aim of this section is to turn those relations into a system of differential equations that makes it possible, at least in principle, to compute $p_{ij}(t)$ from the rates of the process. We follow the development in \cite{Ross}.
+
+\subsection{Chapman--Kolmogorov equations}
+
+Fix states $i,j\in E$ and times $t,s\geq 0$. To go from $i$ to $j$ in a time $t+s$, the process must be in \emph{some} state $k$ at the intermediate time $t$. Conditioning on that state and using the homogeneous Markov property,
+\begin{align*}
+p_{ij}(t+s)
+&=P\bigl\{X(t+s)=j\mid X(0)=i\bigr\}\\
+&=\sum_{k\in E}P\bigl\{X(t+s)=j\mid X(t)=k,\,X(0)=i\bigr\}\,P\bigl\{X(t)=k\mid X(0)=i\bigr\}\\
+&=\sum_{k\in E}P\bigl\{X(t+s)=j\mid X(t)=k\bigr\}\,p_{ik}(t)\\
+&=\sum_{k\in E}p_{ik}(t)\,p_{kj}(s).
+\end{align*}
+We thus obtain the \emph{Chapman--Kolmogorov equations}:
+\begin{equation}
+\label{eq:CK}
+p_{ij}(t+s)=\sum_{k\in E}p_{ik}(t)\,p_{kj}(s),
+\qquad t,s\geq 0.
+\end{equation}
+In matrix form, $\mathbf{P}(t+s)=\mathbf{P}(t)\mathbf{P}(s)$, with the natural initial condition $\mathbf{P}(0)=\mathbf{I}$, since $\mathbf{P}(t)=\mathbf{P}(t)\mathbf{P}(0)$ for any $t$ (intuitively, at $t=0$ the process is certainly in its starting state). These identities describe how $\mathbf{P}$ relates to itself over time (its temporal consistency), but they are not enough to compute it.
+
+\subsection{Local behaviour: the limits at zero}
+
+Let $h>0$ be small. Since the sojourn time in $i$ is exponential of rate $v_i$, the probability that \emph{at least one} jump occurs in $[0,h]$ is $1-e^{-v_i h}=v_i h+o(h)$. The probability of two or more jumps in the same interval is $o(h)$. Indeed, the probability of at least one jump is of order $O(h)$; if we think of two successive jumps as independent events at the infinitesimal scale, their joint probability is of order $O(h^2)=o(h)$. Therefore, to order $h$, ``leaving $i$ within time $h$'' (which can be expressed as the complement of being in $i$ at time $h$: $1-p_{ii}(h)$) and ``making exactly one jump within time $h$'' coincide, and
+\begin{equation}
+\label{eq:Pii-local}
+1-p_{ii}(h)=v_i h+o(h),
+\qquad\text{that is}\qquad
+\lim_{h\to 0}\frac{1-p_{ii}(h)}{h}=v_i.
+\end{equation}
+Similarly, the probability of moving from $i$ to $j\neq i$ in time $h$ is, to order $h$, that of making a single jump and of that jump being to $j$:
+\begin{equation}
+\label{eq:Pij-local}
+p_{ij}(h)=v_i p_{ij}\,h+o(h)=q_{ij}h+o(h),
+\qquad\text{that is}\qquad
+\lim_{h\to 0}\frac{p_{ij}(h)}{h}=q_{ij}\quad (i\neq j).
+\end{equation}
+We summarise both limits as
+\begin{equation}
+\label{eq:limits-q}
+\lim_{h\to 0}\frac{1-p_{ii}(h)}{h}=v_i,
+\qquad
+\lim_{h\to 0}\frac{p_{ij}(h)}{h}=q_{ij}\quad (i\neq j).
+\end{equation}
+In a single matrix expression,
+\begin{equation}
+\label{eq:limits-Q}
+\lim_{h\to 0}\frac{\mathbf{P}(h)-\mathbf{I}}{h}=\mathbf{Q}.
+\end{equation}
+These limits are the halfway point between the description by rates of Section~\ref{sec:ctmc-intro} and the differential equations that we are about to derive: they tell us how fast $p_{ij}(t)$ changes at the origin.
+
+\subsection{Backward Kolmogorov equations}
+
+We apply Chapman--Kolmogorov on the interval $[0,t+h]$, splitting off a first piece of length $h$ followed by a second one of length $t$. In this way
+\[
+p_{ij}(t+h)=\sum_{k\in E}p_{ik}(h)\,p_{kj}(t)
+=p_{ii}(h)p_{ij}(t)+\sum_{k\neq i}p_{ik}(h)\,p_{kj}(t).
+\]
+Subtracting $p_{ij}(t)$ and rearranging,
+\begin{align*}
+p_{ij}(t+h)-p_{ij}(t)
+&=\sum_{k\neq i}p_{ik}(h)\,p_{kj}(t)-\bigl(1-p_{ii}(h)\bigr)p_{ij}(t).
+\end{align*}
+Dividing by $h$:
+\[
+\frac{p_{ij}(t+h)-p_{ij}(t)}{h}
+=\sum_{k\neq i}\frac{p_{ik}(h)}{h}\,p_{kj}(t)
+-\frac{1-p_{ii}(h)}{h}\,p_{ij}(t).
+\]
+Taking the limit $h\to 0$ and using~\eqref{eq:limits-q} (the interchange of limit and sum is justified, in particular, when $E$ is finite or when only finitely many $q_{ik}$ out of $i$ are non-zero), we obtain
+\begin{equation}
+\label{eq:backward}
+p_{ij}'(t)=\sum_{k\neq i}q_{ik}\,p_{kj}(t)-v_i\,p_{ij}(t),
+\qquad t\geq 0.
+\end{equation}
+These are the so-called \emph{backward Kolmogorov equations}. In matrix notation, if $\mathbf{Q}=(q_{ij})$ (with $q_{ii}=-v_i$) is the generator of the process, then
+\[
+\mathbf{P}'(t)=\mathbf{Q}\mathbf{P}(t).
+\]
+
+\begin{remark}
+Suppose that the system starts in state $i$ and we want the probability of being in $j$ after a time $t$. Very shortly after the start only two things can happen: either the process \emph{is still} in $i$, or it makes a \emph{first jump} to some $k\neq i$.
+\begin{itemize}
+\item If it stays in $i$, essentially the same problem lies ahead (reaching $j$ in time $t$), and this happens at a pace governed by $v_i$: hence the term $-v_i p_{ij}(t)$.
+\item If it first jumps to $k$, the problem ``restarts'' from $k$: now we have to go from $k$ to $j$ in the remaining time. Each possible first destination $k$ contributes a term $q_{ik}p_{kj}(t)$.
+\end{itemize}
+This is why they are called \emph{backward} equations: they do not look at how $j$ is finally reached, but at what happens right on leaving the starting state.
+\end{remark}
+
+For a birth and death process, only jumps to $i\pm 1$ are possible from a state $i$ in an infinitesimal time (with the usual conventions at $i=0$), and~\eqref{eq:backward} becomes
+\begin{align*}
+p_{0j}'(t)&=\lambda_0\bigl(p_{1j}(t)-p_{0j}(t)\bigr),\\
+p_{ij}'(t)&=\lambda_i p_{i+1,j}(t)+\mu_i p_{i-1,j}(t)-(\lambda_i+\mu_i)p_{ij}(t),\quad i\geq 1.
+\end{align*}
+
+\subsection{Forward Kolmogorov equations}
+
+The same reasoning, but splitting off a last piece of length $h$ at the end of the interval, leads to the following. In this case,
+\[
+p_{ij}(t+h)=\sum_{k\in E}p_{ik}(t)\,p_{kj}(h)
+=p_{ij}(t)p_{jj}(h)+\sum_{k\neq j}p_{ik}(t)\,p_{kj}(h),
+\]
+so that
+\[
+p_{ij}(t+h)-p_{ij}(t)
+=\sum_{k\neq j}p_{ik}(t)\,p_{kj}(h)-\bigl(1-p_{jj}(h)\bigr)p_{ij}(t).
+\]
+Dividing by $h$ and taking limits with~\eqref{eq:limits-q} we obtain the forward Kolmogorov equations,
+\begin{equation}
+\label{eq:forward}
+p_{ij}'(t)=\sum_{k\neq j}q_{kj}\,p_{ik}(t)-v_j\,p_{ij}(t).
+\end{equation}
+In matrix form, the \emph{forward Kolmogorov equations} read
+\[
+\mathbf{P}'(t)=\mathbf{P}(t)\mathbf{Q}.
+\]
+
+\begin{remark}
+Here the intuition is that of the \emph{last jump}. The term $-v_j p_{ij}(t)$ describes the loss from leaving $j$; each $q_{kj}p_{ik}(t)$ describes the gain from arriving at $j$ from $k$ at the last moment. The equations ``look forward'': they condition on the final state and on the last movement, hence the name \emph{forward} equations.
+\end{remark}
+
+Unlike in the backward case, the interchange of limit and sum in the derivation of~\eqref{eq:forward} is \emph{not} always justified on infinite spaces. The reason can be grasped without going too deep into the subject: when we look at the last jump into $j$, the sum runs over all possible predecessors $k\neq j$, and if $E$ is infinite there may be infinitely many paths feeding $j$ at the last moment; it is not always legitimate to take the limit inside that series. It is legitimate, in particular, when $E$ is finite (the sum is finite) and when the process is a birth and death process (each state has only one or two possible predecessors) \cite{Ross}.
+
+The backward equations are better behaved. In their derivation, for a fixed initial state $i$, the sum runs over the possible destinations of the \emph{first} jump out of $i$. If $\mathbf{Q}$ is \emph{conservative} (that is, $\sum_{j\in E}q_{ij}=0$ for each $i$, or equivalently $v_i=\sum_{j\neq i}q_{ij}$), that outgoing probability mass is completely distributed among the destinations in $E$: no probability is ``lost'' on leaving $i$. Under that hypothesis, \cite{Anderson} proves that taking the limit is justified and that~\eqref{eq:backward} holds for every $t\geq 0$ and every pair $i,j$, with no further assumption on the size of $E$. In short: conservativeness of $\mathbf{Q}$ guarantees the backward equations in general; the forward ones require additional conditions on infinite spaces.
+
+In the reliability models with finite state space that we use later on, $\mathbf{Q}$ is automatically stable and conservative (rows summing to zero: $v_i=\sum_{j\neq i}q_{ij}$ for each $i$), and both systems of equations are valid.
+
+\subsection{A solvable case (with countably infinite state space): pure birth and the Poisson process}
+\label{sec:birth-pure}
+
+It is worth looking at a case in which the equations can be solved explicitly. In a pure birth process ($\mu_n\equiv 0$), the forward equations reduce to
+\[
+p_{ii}'(t)=-\lambda_i p_{ii}(t),
+\qquad
+p_{ij}'(t)=\lambda_{j-1}p_{i,j-1}(t)-\lambda_j p_{ij}(t)\quad (j\geq i+1).
+\]
+From the first equation, with the initial condition $p_{ii}(0)=1$, we get $p_{ii}(t)=e^{-\lambda_i t}$: the probability of not having left $i$ yet is the probability that the exponential clock of rate $\lambda_i$ has not rung.
+
+Multiplying the second equation by the integrating factor $e^{\lambda_j t}$ we obtain
+\[
+e^{\lambda_j t}p_{ij}'(t)+\lambda_j e^{\lambda_j t}p_{ij}(t)=\lambda_{j-1}e^{\lambda_j t}p_{i,j-1}(t),
+\]
+that is,
+\[
+\frac{d}{dt}\bigl(e^{\lambda_j t}p_{ij}(t)\bigr)=\lambda_{j-1}e^{\lambda_j t}p_{i,j-1}(t).
+\]
+Integrating between $0$ and $t$ and using $p_{ij}(0)=0$ for $j\neq i$,
+\[
+e^{\lambda_j t}p_{ij}(t)=\lambda_{j-1}\int_0^t e^{\lambda_j s}p_{i,j-1}(s)\,ds,
+\]
+from which
+\[
+p_{ij}(t)=\lambda_{j-1}e^{-\lambda_j t}\int_0^t e^{\lambda_j s}p_{i,j-1}(s)\,ds,\qquad j\geq i+1,
+\]
+which allows all the $p_{ij}(t)$ to be computed recursively.
+
+If the rates are constant, $\lambda_i=\lambda$ for all $i$, we are in the case of the Poisson process and recover the well-known law: if $X(0)=i$, then $X(t)-i\sim\mathrm{Poisson}(\lambda t)$ and
+\[
+p_{ij}(t)=e^{-\lambda t}\frac{(\lambda t)^{j-i}}{(j-i)!},\qquad j\geq i.
+\]
+
+\subsection{Comparison of both systems of equations}
+
+The backward and forward equations are two sides of the same coin when the model is regular (for example, $E$ finite): both determine $\mathbf{P}(t)$ uniquely from the rates, with $\mathbf{P}(0)=\mathbf{I}$. On infinite state spaces they may diverge.
+
+In practice, with a finite state space or with well-controlled birth and death rates, both systems can be used; one often chooses whichever leads to a more manageable system of ODEs.
+
+Equations~\eqref{eq:backward} and~\eqref{eq:forward} describe the evolution of $\mathbf{P}(t)$ over time. To relate the rates $q_{ij}$ already introduced to the Kolmogorov equations in a compact way, it is convenient to gather them in the generator matrix $\mathbf{Q}$.
+
+%----------------------------------------------------------------------
+\section{Generator matrix}
+\label{sec:qmatrix}
+%----------------------------------------------------------------------
+
+Given a transition probability matrix $\mathbf{P}(t)=(p_{ij}(t))$, the derivatives at the origin
+\[
+q_{ij}:=p_{ij}'(0)=\lim_{h\to 0}\frac{p_{ij}(h)-\delta_{ij}}{h}
+\]
+exist under standard stability assumptions \cite{Anderson}. The matrix $\mathbf{Q}=(q_{ij})_{i,j\in E}$ is called the \emph{$q$-matrix} or \emph{generator matrix} of the process. Its algebraic properties follow immediately from~\eqref{eq:limits-q}:
+\begin{itemize}
+\item $q_{ij}\geq 0$ if $i\neq j$;
+\item $q_{ii}=-v_i\leq 0$;
+\item $\sum_{j\in E}q_{ij}\leq 0$ for each row $i$ (subconservative matrix).
+\end{itemize}
+If $v_i<+\infty$ for all $i$, $\mathbf{Q}$ is said to be \emph{stable}. If, in addition, the rows sum exactly to zero,
+\[
+\sum_{j\in E}q_{ij}=0\qquad\text{for all }i\in E 
+\]
+(that is, $v_i=\sum_{j\neq i}q_{ij}$), $\mathbf{Q}$ is \emph{conservative}. In that case the backward equations always hold in the matrix form $\mathbf{P}'(t)=\mathbf{Q}\mathbf{P}(t)$; the forward ones $\mathbf{P}'(t)=\mathbf{P}(t)\mathbf{Q}$ require, in general, additional conditions \cite{Anderson} (as we have already seen).
+
+The operational interpretation is the same as in~\eqref{eq:qij-ross}: while in $i$, the exponential clock of rate $v_i=-q_{ii}$ decides when to jump, and the probability of heading to $j$ is $q_{ij}/v_i$. Thus $\mathbf{Q}$ concentrates all the local dynamics of the process.
+
+In the particular case of a birth and death process,
+\[
+\mathbf{Q}=
+\begin{pmatrix}
+-\lambda_0 & \lambda_0 & 0 & 0 & \cdots\\
+\mu_1 & -(\lambda_1+\mu_1) & \lambda_1 & 0 & \cdots\\
+0 & \mu_2 & -(\lambda_2+\mu_2) & \lambda_2 & \cdots\\
+\vdots & \vdots & \vdots & \vdots & \ddots
+\end{pmatrix}.
+\]
+
+From a constructive point of view, the inverse problem is the following. Given a stable and conservative matrix $\mathbf{Q}$, is there a transition probability matrix $\mathbf{P}(t)$ with $\mathbf{P}'(0)=\mathbf{Q}$? The answer is affirmative \cite{Anderson}: there always exists at least the so-called \emph{minimal transition probability matrix} associated with $\mathbf{Q}$. One way to obtain it is to solve the backward equations $\mathbf{P}'=\mathbf{Q}\mathbf{P}$ with $\mathbf{P}(0)=\mathbf{I}$.
+
+On finite spaces the solution is unique, and stochasticity and conservativeness go hand in hand. On countably infinite spaces there may be non-uniqueness or, relatedly, the phenomenon of explosion that we describe next. In the reliability applications that motivate this work the rates usually grow in a controlled way and one works with the minimal solution, which is stochastic.
+
+A concrete, probabilistic way to construct the process from a stable and conservative $\mathbf{Q}$ is the following. Choose an initial state; while in a state $i$, draw an exponential sojourn time of rate $v_i=-q_{ii}$; on jumping, choose the destination $j$ with probability $q_{ij}/v_i$; repeat. Denote by $T^{(1)},T^{(2)},T^{(3)},\ldots$ these successive sojourn times (the first one in the initial state, the second one in the state visited after the first jump, and so on). As long as $\sum_{n=1}^\infty T^{(n)}=+\infty$ almost surely, the trajectories are right-continuous step functions and the process so defined has precisely $\mathbf{Q}$ as its generator. If, on the contrary, the series converges with positive probability,
+\[
+\zeta:=\sum_{n=1}^\infty T^{(n)}<+\infty,
+\]
+we say that there is \emph{explosion}: the procedure only defines the process up to time $\zeta$, and an additional rule is needed to continue (for example, absorbing it outside $E$, or ``returning'' in some way). The minimal transition probability matrix corresponds, roughly speaking, to not continuing: after $\zeta$ the process is considered to be outside $E$, which means that $\mathbf{P}(t)$ is not stochastic.
+
+In modelling practice, therefore, the usual workflow is:
+\begin{enumerate}
+\item identify the state space $E$ that is relevant to the system;
+\item assign rates $q_{ij}$ from physical or experimental laws (failures, repairs, arrivals, services);
+\item check that $\mathbf{Q}$ is stable and conservative;
+\item solve, depending on the objective, the Kolmogorov equations, the system $\pi\mathbf{Q}=0$, or derived quantities (absorption times, rewards, etc.).
+\end{enumerate}
+
+In summary, to model a specific system it is usually enough to write the matrix $\mathbf{Q}$ from the physical rates of the problem; the Kolmogorov equations and, where appropriate, the system $\pi\mathbf{Q}=0$ follow from $\mathbf{Q}$.
+
+%----------------------------------------------------------------------
+\section{Classification of states and invariant measures}
+\label{sec:classification}
+%----------------------------------------------------------------------
+
+As in discrete time, the communication structure between states determines the long-run behaviour. Fix $\theta>0$ and consider the discrete chain with matrix $\mathbf{P}(\theta)$, the so-called $\theta$-skeleton. Two states $i,j$ are said to \emph{communicate}, written $i\leftrightarrow j$, if there exist $s,t>0$ such that $p_{ij}(s)>0$ and $p_{ji}(t)>0$ (it is possible to move from $i$ to $j$ and from $j$ to $i$). The relation $\leftrightarrow$ is an equivalence relation and partitions $E$ into \emph{communicating classes}. The chain is \emph{irreducible} if there is a single communicating class. This partition coincides with that of the $\theta$-skeleton for any $\theta>0$ (\cite{Anderson}).
+
+The recurrent/transient classification also carries over from the skeleton. A state $i$ is \emph{recurrent} (persistent) if
+\[
+\int_0^{+\infty}p_{ii}(t)\,dt=+\infty,
+\]
+and \emph{transient} if the integral is finite. It is worth clarifying what this integral measures. If the process starts from $i$, the quantity
+\[
+\int_0^{T}\mathbf{1}_{\{X(t)=i\}}\,dt
+\]
+is the total time spent in $i$ up to the horizon $T$. Taking expectations and letting $T\to\infty$,
+\[
+E_i\Biggl[\int_0^{+\infty}\mathbf{1}_{\{X(t)=i\}}\,dt\Biggr]
+=\int_0^{+\infty}p_{ii}(t)\,dt,
+\]
+where $E_i$ denotes the expectation conditional on $X(0)=i$. Thus $\int_0^\infty p_{ii}(t)\,dt$ is the \emph{mean occupation time} of $i$ over the whole life of the process starting from state $i$. We have that:
+\begin{itemize}
+\item if the integral diverges, the process spends, on average, an infinite time in $i$ and returns to $i$ over and over again (recurrent state);
+\item if the integral converges, the mean time spent in $i$ is finite and, after a finite number of visits, the process leaves $i$ never to return (transient state).
+\end{itemize}
+
+This is the continuous analogue of the discrete criterion based on the series $\sum_n p_{ii}^{(n)}$: there we sum the probability of being in $i$ at step $n$; here we integrate the probability of being in $i$ at time $t$.
+
+If $i\leftrightarrow j$, then $i$ and $j$ are both recurrent or both transient. The nature of a state is a class property.
+
+A recurrent state $i$ is \emph{positive} if $\lim_{t\to\infty}p_{ii}(t)>0$ and \emph{null} if the limit is zero. In the positive case, not only is $i$ revisited infinitely often, but the long-run proportion of time in $i$ is strictly positive (the mean return time to state $i$ is finite); in the null case it is revisited infinitely often, but with visits further and further apart, so that this proportion tends to zero (the mean return time is infinite). Again, positive and null recurrence are class properties, and they coincide with those of the $\theta$-skeleton.
+
+A useful observation for infinite spaces: if a communicating class $C$ is not stochastic (that is, $\sum_{j\in C}p_{ij}(t)<1$ for some $i\in C$), then $C$ is necessarily transient. In particular, an irreducible chain with a non-stochastic (substochastic) transition probability matrix has all its states transient and $p_{ij}(t)\to 0$ as $t\to\infty$ \cite{Anderson}.
+
+We now turn to invariant measures. A family $\{u_j:\ j\in E\}$ of non-negative numbers is called an \emph{invariant measure} for $\mathbf{P}(t)$ if
+\begin{equation}
+\label{eq:measure-inv}
+\sum_{i\in E}u_i\,p_{ij}(t)=u_j
+\qquad\text{for all }j\in E\text{ and all }t\geq 0,
+\end{equation}
+or, in vector form, $u\mathbf{P}(t)=u$. If, in addition, $\sum_i u_i=1$, we speak of an \emph{invariant distribution}.
+
+\begin{theorem}[\cite{Anderson}]
+\label{thm:anderson-inv}
+Consider an irreducible Markov process with transition probability matrix $\mathbf{P}(t)$. Then the limits $u_j=\lim_{t\to\infty}p_{ij}(t)$ exist and do not depend on $i$. The vector $u=(u_j)$ is an invariant measure and one of the following two alternatives holds:
+\begin{enumerate}
+\item $u_j=0$ for all $j$ (transient or null recurrent chain);
+\item $u_j>0$ for all $j$ and $\sum_j u_j=1$ (positive recurrent chain).
+\end{enumerate}
+Moreover, any probability distribution $w$ satisfying $w\mathbf{P}(t)=w$ for some $t>0$ necessarily coincides with $u$.
+\end{theorem}
+
+It is worth being precise about the relationship between invariance, stationarity and limiting distribution. If the process starts with initial distribution equal to the invariant distribution $u$ (when it exists, case~(ii) of the theorem), then $P\{X(t)=j\}=u_j$ for all $t\geq 0$: the one-dimensional law does not depend on time and, in fact, the process is strictly stationary. The object that we study in the next section is a different one: the \emph{limiting distribution} $\pi_j=\lim_{t\to\infty}p_{ij}(t)$, which describes the asymptotic regime regardless of the initial condition. When the chain is positive recurrent, both coincide: the limit exists, it is the only invariant distribution, and starting from it makes the process stationary from the very beginning.
+
+In practice, when $\mathbf{Q}$ is known, invariant measures are also characterised by the equation $u\mathbf{Q}=0$ (together with the normalisation, if we are looking for a distribution). This algebraic formulation is the one that we use in the next section, following the rate-balance approach of \cite{Ross}.
+
+The finite and infinite cases should be distinguished. If $E$ is finite and the chain is irreducible, all states are positive recurrent: no ``escape to infinity'' is possible, and the invariant distribution exists and is unique. If $E$ is infinite, irreducibility is no longer enough; the mean return time must also be finite.
+
+Finally, let us point out that the classification can partly be read directly from $\mathbf{Q}$: the communicating classes coincide with those of the embedded jump chain $(p_{ij})_{i\neq j}$, and recurrence criteria in terms of $\mathbf{Q}$ (series of ratios of rates, the Foster--Lyapunov test, etc.) are developed in detail in \cite{Anderson}. For our purposes, the explicit birth and death criterion~\eqref{eq:pi0-bd} and the system $\pi\mathbf{Q}=0$ will suffice.
+
+%----------------------------------------------------------------------
+\section{Limiting distributions}
+\label{sec:limits}
+%----------------------------------------------------------------------
+
+Theorem~\ref{thm:anderson-inv} guarantees, under irreducibility, the existence of the limits $u_j=\lim_{t\to\infty}p_{ij}(t)$. When the chain is positive recurrent, $u$ is a probability distribution: it is the limiting distribution of the process. As already mentioned, if the initial distribution is precisely $u$, the process is stationary; the limiting distribution, in contrast, describes the asymptotic behaviour starting from any state. We now characterise $\pi:=u$ through the balance equations associated with $\mathbf{Q}$.
+
+Suppose that the limits
+\[
+\pi_j:=\lim_{t\to\infty}p_{ij}(t),
+\]
+exist and are independent of the initial state $i$. Taking limits in the forward equations~\eqref{eq:forward} and using that $p_{ij}'(t)\to 0$, we obtain the system of \emph{balance equations}
+\begin{equation}
+\label{eq:balance}
+v_j\,\pi_j=\sum_{k\neq j}q_{kj}\,\pi_k,
+\qquad j\in E,
+\end{equation}
+together with the normalisation condition $\sum_j\pi_j=1$. In matrix form, $\pi\mathbf{Q}=0$ and $\pi\mathbf{1}=1$.
+
+Equations~\eqref{eq:balance} can be read directly: the left-hand side is the average rate at which the process leaves state $j$ (proportion of time in $j$ times the exit rate), and the right-hand side is the average rate at which it enters $j$. In the stationary regime the two must be equal.
+
+A sufficient condition for the existence of $\pi$ is that the chain be irreducible and positive recurrent. In that case $\pi_j$ coincides with the long-run proportion of time that the process spends in $j$, and also with the invariant distribution of Theorem~\ref{thm:anderson-inv}. The chain is then said to be \emph{ergodic}.
+
+\subsection{Birth and death processes}
+
+For a birth and death process, the balance equations state by state are
+\begin{align*}
+\lambda_0\pi_0&=\mu_1\pi_1,\\
+(\lambda_n+\mu_n)\pi_n&=\lambda_{n-1}\pi_{n-1}+\mu_{n+1}\pi_{n+1},\qquad n\geq 1.
+\end{align*}
+Adding them up we obtain the detailed balance $\lambda_n\pi_n=\mu_{n+1}\pi_{n+1}$, and by iteration
+\[
+\pi_n=\pi_0\frac{\lambda_0\lambda_1\cdots\lambda_{n-1}}{\mu_1\mu_2\cdots\mu_n},\qquad n\geq 1.
+\]
+The normalisation $\sum_{n=0}^\infty\pi_n=1$ forces
+\begin{equation}
+\label{eq:pi0-bd}
+\pi_0=\Biggl(1+\sum_{n=1}^\infty\frac{\lambda_0\cdots\lambda_{n-1}}{\mu_1\cdots\mu_n}\Biggr)^{-1},
+\end{equation}
+provided that the series converges. Convergence of this series is necessary and sufficient for the existence of the limiting distribution \cite{Ross}. In that case,
+\begin{equation}
+\label{eq:pin-bd}
+\pi_n=\pi_0\frac{\lambda_0\cdots\lambda_{n-1}}{\mu_1\cdots\mu_n},\qquad n\geq 1.
+\end{equation}
+
+\begin{example}[Repair shop with one technician]
+Consider a repair shop with a single technician, at which failed units arrive according to a Poisson process of rate $\lambda$, and where the repair time is exponential of rate $\mu$. If $\lambda_n=\lambda$ and $\mu_n=\mu$ for $n\geq 1$, the series in~\eqref{eq:pi0-bd} is geometric. It converges if and only if $\rho:=\lambda/\mu<1$, and then
+\[
+\pi_n=(1-\rho)\rho^n,\qquad n\geq 0.
+\]
+Here $n$ is the number of failed units in the shop (waiting or being repaired) and $\rho<1$ is the stability condition: the arrival rate of failures cannot exceed the technician's repair capacity. The quantity $\pi_0=1-\rho$ is the proportion of time during which the shop is empty, a direct measure of the slack in the maintenance system.
+\end{example}
+
+\begin{example}[Two-stage maintenance, continued]
+Let us return to Example~\ref{ex:two-stage}. The balance equations are
+\begin{align*}
+\lambda\pi_0&=\mu_2\pi_2,\\
+\mu_1\pi_1&=\lambda\pi_0,\\
+\mu_2\pi_2&=\mu_1\pi_1.
+\end{align*}
+From the second one, $\pi_1=(\lambda/\mu_1)\pi_0$; from the third one, $\pi_2=(\mu_1/\mu_2)\pi_1=(\lambda/\mu_2)\pi_0$. Normalising,
+\[
+\pi_0=\Biggl(1+\frac{\lambda}{\mu_1}+\frac{\lambda}{\mu_2}\Biggr)^{-1},
+\quad
+\pi_1=\frac{\lambda/\mu_1}{1+\lambda/\mu_1+\lambda/\mu_2},
+\quad
+\pi_2=\frac{\lambda/\mu_2}{1+\lambda/\mu_1+\lambda/\mu_2}.
+\]
+Thus $\pi_0$ is the proportion of time during which the station is free and, therefore, the fraction of maintenance requests that find the resource available and are admitted. The quantities $\pi_1$ and $\pi_2$ break down the unavailability of the equipment into diagnosis and repair.
+\end{example}
+
+\begin{example}[System with $n$ elements and one repairman]
+\label{ex:ncomp}
+Consider a system made up of $n$ identical elements and a single shared repairman. Each element fails at rate $\lambda$ while it is working, and the repairman works at rate $\mu$. Let $X(t)$ be the number of elements out of service. Then $\{X(t)\}$ is a birth and death process on $\{0,1,\ldots,n\}$ with
+\[
+\lambda_k=(n-k)\lambda,\qquad \mu_k=\mu\quad (1\leq k\leq n),\qquad \mu_0=0.
+\]
+State $k$ can be interpreted as a performance level of the system: the more elements fail, the lower the remaining capacity. Since the space is finite and irreducible, an invariant distribution always exists. Applying~\eqref{eq:pin-bd},
+\[
+\pi_k=\pi_0\frac{n(n-1)\cdots(n-k+1)}{\mu^k}\lambda^k
+=\pi_0\frac{n!}{(n-k)!}\Bigl(\frac{\lambda}{\mu}\Bigr)^k,
+\qquad k=1,\ldots,n,
+\]
+with
+\[
+\pi_0=\Biggl(\sum_{k=0}^{n}\frac{n!}{(n-k)!}\Bigl(\frac{\lambda}{\mu}\Bigr)^k\Biggr)^{-1}.
+\]
+The quantity $\pi_0$ is the proportion of time during which all elements work; $1-\pi_0$ measures the fraction of time during which the repairman is busy. If instead of a single repairman there were one per element, each with its own independent failure/repair cycle, the number of elements out of service would be binomial; the dependence induced by the shared repairman is precisely what the formula above captures.
+\end{example}

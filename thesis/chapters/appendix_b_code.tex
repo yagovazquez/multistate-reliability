@@ -1,0 +1,18 @@
+\chapter{Code for Chapter~\texorpdfstring{\ref{ch:application}}{4}}
+\label{app:code}
+
+The computations of Chapter~\ref{ch:application} were carried out in Python~3 with NumPy and SciPy. The file \texttt{phase\_type.py} contains the routines for phase-type distributions, that is, the Kronecker sum, the minimum and maximum properties, the reliability, the density and the moments. The file \texttt{pipeline.py} builds the representations of the units, the parallel blocks and the systems without repairs, which yield Tables~\ref{tab:app-blocks} and~\ref{tab:app-systems} and Figures~\ref{fig:app-R-blocks} and~\ref{fig:app-systems}. The file \texttt{repair.py} builds the generator of the system with repairs as a Kronecker sum and computes the limiting distribution, the measures and the reliability, which yield Tables~\ref{tab:app-G} to~\ref{tab:app-rep} and Figures~\ref{fig:app-disp} and~\ref{fig:app-R-rep}.
+
+The complete repository, with the scripts that generate the tables and figures and the test suite, is available at \url{https://github.com/yagovazquez/multistate-reliability}.
+
+\section*{\texttt{phase\_type.py}}
+\markright{\texttt{phase\_type.py}}
+\lstinputlisting{../src/multistate_reliability/phase_type.py}
+
+\section*{\texttt{pipeline.py}}
+\markright{\texttt{pipeline.py}}
+\lstinputlisting{../src/multistate_reliability/pipeline.py}
+
+\section*{\texttt{repair.py}}
+\markright{\texttt{repair.py}}
+\lstinputlisting{../src/multistate_reliability/repair.py}

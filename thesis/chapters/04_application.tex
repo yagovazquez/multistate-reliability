@@ -1,0 +1,678 @@
+\chapter{Application: analysis of a complex multi-state system}
+\label{ch:application}
+\chaptermark{Application to a complex multi-state system}
+
+Chapters~\ref{ch:absorbing} and~\ref{ch:mss} have presented two tools that have so far run side by side. On the one hand, phase-type distributions and their closure properties, which allow us to build the absorption time of a composite system from those of its parts. On the other hand, multi-state systems, with their structure function, their demand and their reliability measures. The purpose of this chapter is to bring both together in a single example and to show, with explicit matrices and numerical values, the advantage of modelling the lifetime of a multi-state system as a phase-type variable and, when there are repairs, of describing its evolution by means of matrix operations on the generators of its units.
+
+The chosen example is the fluid transmission system of Example~\ref{ex:pipes}, taken from Lisnianski, Frenkel and Ding~(2010) \cite{Lisnianski}, to which we add a fourth pipe. The analysis has two parts. In the first one, Sections~\ref{sec:app-system} to~\ref{sec:app-series}, the units are not repaired. Under that hypothesis the lifetime of each pipe is phase-type, that of each parallel block is a maximum of phase-type variables and that of the complete system is a minimum. This part consists in chaining Propositions~\ref{prop:PH-min} and~\ref{prop:PH-max}, interpreting at each step the meaning of the resulting phases and reading the reliability measures directly from formulas~\eqref{eq:F-PH}, \eqref{eq:f-PH} and~\eqref{eq:moments-PH}. In the second one, Section~\ref{sec:app-joint}, we add the repairs. The object of study becomes the joint distribution of the levels of the four pipes, whose generator is built as a Kronecker sum of the matrices of each unit and whose evolution is obtained with the exponential of that generator. From it we obtain the availability, the mean performance and the performance deficiency, and the reliability is again a phase-type distribution. In both parts the matrix tools replace the direct solution of systems of differential equations and the construction of the state diagram of the complete system. The computations were carried out with a small set of routines written for this work, collected in Appendix~\ref{app:code}, which implement those formulas and the constructions of Section~\ref{sec:PH-closure}.
+
+%----------------------------------------------------------------------
+\section{Description of the system}
+\label{sec:app-system}
+%----------------------------------------------------------------------
+
+We return to Example~\ref{ex:pipes}. Three pipes carry a fluid from a source $C$ to a destination $E$. Pipes $1$ and $2$ join $C$ with an intermediate node $D$ and work in parallel, so the flow that reaches $D$ is the sum of both flows, as in~\eqref{eq:parallel-capacity}. Pipe $3$ joins $D$ with $E$ in series with the previous segment, so the flow that reaches $E$ is the minimum of what reaches $D$ and the capacity of pipe $3$, as in~\eqref{eq:series-capacity}. The capacities, in units of flow per minute, are $G_1(t)\in\{0,1.5\}$, $G_2(t)\in\{0,2\}$ and $G_3(t)\in\{0,1.8,4\}$, the structure function in the sense of Definition~\ref{def:structure-MSS} is $\phi(G_1,G_2,G_3)=\min\{G_1+G_2,\,G_3\}$ and the demand is constant and equal to $w=1$.
+
+We consider an extension of that system. A fourth pipe is installed between $D$ and $E$, in parallel with pipe $3$ and identical to it, with the same levels $G_4(t)\in\{0,1.8,4\}$ and the same transition rates. The segment $D$--$E$ becomes a parallel block of capacity $G_3(t)+G_4(t)$, and the structure function of the extended system is
+\begin{equation}
+\label{eq:app-phi}
+G(t)=\phi\bigl(G_1(t),G_2(t),G_3(t),G_4(t)\bigr)
+=\min\bigl\{G_1(t)+G_2(t),\ G_3(t)+G_4(t)\bigr\}.
+\end{equation}
+The demand is still $w=1$ and the acceptability criterion is that of~\eqref{eq:acceptability}. The system complies while $G(t)\geq 1$ and fails at the first time at which $G(t)<1$. The elements of the system are the four pipes, which are the ones that carry the fluid and wear out over time. The points $C$, $D$ and $E$ only indicate how they are connected. Figure~\ref{fig:app-scheme} shows the structure of the extended system, with each pipe represented as a block.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  element/.style={rectangle,draw,thick,minimum width=20mm,minimum height=8mm,font=\small},
+  point/.style={circle,fill,inner sep=1.6pt},
+  line/.style={thick},
+  label text/.style={font=\footnotesize}
+]
+\node[point,label=left:{$C$}] (C) at (0,0) {};
+\node[point,label=below:{$D$}] (D) at (5,0) {};
+\node[point,label=right:{$E$}] (E) at (10,0) {};
+\node[element] (t1) at (2.5,1) {Pipe 1};
+\node[element] (t2) at (2.5,-1) {Pipe 2};
+\node[element] (t3) at (7.5,1) {Pipe 3};
+\node[element] (t4) at (7.5,-1) {Pipe 4};
+\draw[line] (C) -- ++(0.6,0) |- (t1.west);
+\draw[line] (C) -- ++(0.6,0) |- (t2.west);
+\draw[line] (t1.east) -| ($(D)+(-0.6,0)$) -- (D);
+\draw[line] (t2.east) -| ($(D)+(-0.6,0)$);
+\draw[line] (D) -- ++(0.6,0) |- (t3.west);
+\draw[line] (D) -- ++(0.6,0) |- (t4.west);
+\draw[line] (t3.east) -| ($(E)+(-0.6,0)$) -- (E);
+\draw[line] (t4.east) -| ($(E)+(-0.6,0)$);
+\node[label text,above=1pt of t1] {$G_1\in\{0,1.5\}$};
+\node[label text,below=1pt of t2] {$G_2\in\{0,2\}$};
+\node[label text,above=1pt of t3] {$G_3\in\{0,1.8,4\}$};
+\node[label text,below=1pt of t4] {$G_4\in\{0,1.8,4\}$};
+\node[label text] at (2.5,-2.4) {Parallel block: $G_1+G_2$};
+\node[label text] at (7.5,-2.4) {Parallel block: $G_3+G_4$};
+\node[label text] at (5,-3.0) {$G=\min\{G_1+G_2,\ G_3+G_4\}$, \quad demand $w=1$};
+\end{tikzpicture}
+\caption{Block diagram of the extended fluid transmission system. Each rectangle is an element of the system, a pipe with its set of capacity levels, and the points $C$, $D$ and $E$ are the connections between segments. Pipes $1$ and $2$ form a parallel block between $C$ and $D$, and pipes $3$ and $4$ another parallel block between $D$ and $E$. Both blocks are in series.}
+\label{fig:app-scheme}
+\end{figure}
+
+\subsubsection*{Data of the units}
+
+The failure rates are those of the original example in \cite{Lisnianski}. Rates are expressed in years$^{-1}$, so all times in this chapter are in years. Recall that, in the notation of Chapter~\ref{ch:ctmc}, a rate $\lambda$ associated with a transition means that the time until that transition is exponential with mean $1/\lambda$.
+\begin{itemize}
+\item Pipe $1$. Levels $\{0,1.5\}$. It moves from $1.5$ to $0$ at rate $\lambda^{(1)}=7$.
+\item Pipe $2$. Levels $\{0,2\}$. It moves from $2$ to $0$ at rate $\lambda^{(2)}=10$.
+\item Pipes $3$ and $4$. Levels $\{0,1.8,4\}$ and only minor failures. They move from $4$ to $1.8$ at rate $\lambda^{(3)}_{3,2}=\lambda^{(4)}_{3,2}=10$ and from $1.8$ to $0$ at rate $\lambda^{(3)}_{2,1}=\lambda^{(4)}_{2,1}=7$.
+\end{itemize}
+The subscripts follow the convention of Section~\ref{sec:mss-elements}, in which the states of an element are numbered from worst to best. The four pipes evolve independently and all of them start, at $t=0$, from their best level.
+
+\subsubsection*{No-repair hypothesis}
+
+In the example of \cite{Lisnianski} the pipes are repairable, and the analysis developed there is that of Example~\ref{ex:pipes-continued}, the continuation of Example~\ref{ex:pipes} at the end of Chapter~\ref{ch:mss}, that is, the construction of the generator of the complete system by means of~\eqref{eq:Q-system} and the merging of the unacceptable states into an absorbing one to obtain the reliability. In this chapter we adopt a different hypothesis, designed to study the wear of the units, which we keep until the end of Section~\ref{sec:app-series}.
+
+\begin{center}
+\emph{No pipe is repaired. Each unit can only degrade, and its level $0$ is absorbing.}
+\end{center}
+
+Thus each pipe goes through its capacity levels from best to worst, and the model describes how it wears out until it no longer meets the demand. The reason for this choice is twofold. First, it describes units without maintenance, whose wear is precisely what we want to study, and it provides a conservative estimate, because repairs can only lengthen the time to the first system failure, as will be seen in Section~\ref{sec:app-joint}. Second, without repairs each unit has a single absorbing state and its lifetime is exactly a phase-type variable in the sense of Definition~\ref{def:PH}. This allows the whole analysis to be carried out from the closure properties of Section~\ref{sec:PH-closure}. Under this hypothesis, moreover, reliability and instantaneous availability coincide, as pointed out in Section~\ref{sec:mss-markov}, so we shall only speak of $R(t)$ and $\mathrm{MTTF}$. The analysis with repairs, which corresponds to the Markovian framework of Section~\ref{sec:mss-markov}, is addressed in Section~\ref{sec:app-joint}.
+
+%----------------------------------------------------------------------
+\section{The units}
+\label{sec:app-units}
+%----------------------------------------------------------------------
+
+For each pipe $j$ we denote by $X_j$ its \emph{lifetime}, understood as the time at which its capacity $G_j(t)$ falls below the demand $w=1$. Since all the positive levels of the four pipes are greater than or equal to $1$, that time coincides with the arrival at level $0$. This observation is what will allow us to decompose the system into blocks in Section~\ref{sec:app-blocks}.
+
+\subsubsection*{Pipes 1 and 2}
+
+Pipe $1$ is a non-repairable binary element. Its state process is a CTMC with two states, level $1.5$ and level $0$, and a single transition, from $1.5$ to $0$ at rate $7$. Level $0$ is absorbing (Figure~\ref{fig:app-diagrams}). The lifetime $X_1$ is the sojourn time in the only transient state, so it is exponential of rate $7$. It is the first case of Example~\ref{ex:PH-classical}, with phase-type representation of order $1$
+\[
+\boldsymbol{\alpha}_1=1,\qquad \mathbf{T}_1=-7,\qquad \mathbf{T}_1^{0}=7,
+\]
+and from~\eqref{eq:F-PH} and~\eqref{eq:moments-PH} we obtain
+\[
+R_1(t)=\boldsymbol{\alpha}_1\exp(\mathbf{T}_1t)\,\mathbf{e}=e^{-7t},
+\qquad
+E[X_1]=-\boldsymbol{\alpha}_1\mathbf{T}_1^{-1}\mathbf{e}=\tfrac{1}{7}.
+\]
+For pipe $2$ the reasoning is identical with rate $10$, so $\boldsymbol{\alpha}_2=1$, $\mathbf{T}_2=-10$, $\mathbf{T}_2^{0}=10$, $R_2(t)=e^{-10t}$ and $E[X_2]=1/10$. These expressions agree with~\eqref{eq:Ri-norep} and~\eqref{eq:MTTF-minor} applied to an element with two states.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  state/.style={circle,draw,thick,minimum size=9mm,inner sep=0pt,font=\small},
+  absorbing/.style={state,double,double distance=1pt},
+  tr/.style={-{Stealth[length=2.5mm]},thick},
+  node distance=18mm
+]
+% Pipe 1
+\node[state] (a15) {$1.5$};
+\node[absorbing,right=of a15] (a0) {$0$};
+\draw[tr] (a15) -- node[above,font=\footnotesize] {$\lambda^{(1)}=7$} (a0);
+\node[font=\footnotesize,below=3mm of $(a15)!0.5!(a0)$] {Pipe 1};
+% Pipe 2
+\node[state,right=25mm of a0] (b2) {$2$};
+\node[absorbing,right=of b2] (b0) {$0$};
+\draw[tr] (b2) -- node[above,font=\footnotesize] {$\lambda^{(2)}=10$} (b0);
+\node[font=\footnotesize,below=3mm of $(b2)!0.5!(b0)$] {Pipe 2};
+% Pipes 3 and 4
+\node[state,below=20mm of a0] (c4) {$4$};
+\node[state,right=of c4] (c18) {$1.8$};
+\node[absorbing,right=of c18] (c0) {$0$};
+\draw[tr] (c4) -- node[above,font=\footnotesize] {$\lambda^{(3)}_{3,2}=10$} (c18);
+\draw[tr] (c18) -- node[above,font=\footnotesize] {$\lambda^{(3)}_{2,1}=7$} (c0);
+\node[font=\footnotesize,below=3mm of c18] {Pipes 3 and 4 (same rates)};
+\end{tikzpicture}
+\caption{State diagrams of the units. Each state shows the corresponding capacity level, and level $0$, with a double border, is absorbing. Without repairs there are only degradation transitions.}
+\label{fig:app-diagrams}
+\end{figure}
+
+\subsubsection*{Pipes 3 and 4}
+
+Pipe $3$ is a non-repairable multi-state element with only minor failures, the case treated in Section~\ref{sec:mss-elements}. Its state process is a pure death process with three states, whose forward equations are those of~\eqref{eq:death-pure} with $k=3$. It starts from level $4$, moves to level $1.8$ at rate $10$ and from there to level $0$, which is absorbing, at rate $7$.
+
+What is new with respect to pipes $1$ and $2$ is the role of the intermediate level. Since $1.8\geq w$, the pipe still meets the demand by itself at level $1.8$. From the point of view of the lifetime, level $1.8$ is not a failure but one more \emph{phase} in which the unit is still active, although with a different exit rate. The lifetime $X_3$ is the sum of the sojourn time at level $4$, exponential of rate $10$, and the sojourn time at level $1.8$, exponential of rate $7$ and independent of the previous one. It is a hypoexponential, the third case of Example~\ref{ex:PH-classical} or, equivalently, the result of applying Proposition~\ref{prop:PH-sum} to two exponentials. Its phase-type representation of order $2$, with the phases ordered as the levels $4$ and $1.8$, which are indicated next to the rows and columns of the matrix, is
+\begin{equation}
+\label{eq:app-PH3}
+\setlength{\statecol}{1.6em}
+\boldsymbol{\alpha}_3=(1,\ 0),
+\qquad
+\begin{array}{@{}r@{\,}c@{}c@{}c@{}}
+ & \begin{array}{cc}
+ \cell{\scriptstyle 4} & \cell{\scriptstyle 1.8}
+ \end{array} & & \\
+\mathbf{T}_3=
+\begin{array}{r}
+\scriptstyle 4\\ \scriptstyle 1.8
+\end{array}
+&
+\left(
+\begin{array}{cc}
+\cell{-10} & \cell{10}\\
+0 & -7
+\end{array}
+\right)
+& ,\qquad \mathbf{T}_3^{0}=-\mathbf{T}_3\mathbf{e}= &
+\begin{pmatrix}
+0\\ 7
+\end{pmatrix}.
+\end{array}
+\end{equation}
+The vector $\boldsymbol{\alpha}_3$ indicates that the process starts from level $4$, and the exit vector $\mathbf{T}_3^{0}$ says that level $0$ is only reached from phase $1.8$. Since $\mathbf{T}_3$ is triangular, from~\eqref{eq:F-PH} and~\eqref{eq:f-PH} we get
+\begin{equation}
+\label{eq:app-R3}
+R_3(t)=\boldsymbol{\alpha}_3\exp(\mathbf{T}_3t)\,\mathbf{e}
+=\frac{10e^{-7t}-7e^{-10t}}{3},
+\qquad
+f_3(t)=\boldsymbol{\alpha}_3\exp(\mathbf{T}_3t)\,\mathbf{T}_3^{0}
+=\frac{70}{3}\bigl(e^{-7t}-e^{-10t}\bigr),
+\end{equation}
+and from~\eqref{eq:moments-PH}, using that the first row of $-\mathbf{T}_3^{-1}$ is $(1/10,\ 1/7)$, the mean time spent in each phase starting from level $4$,
+\[
+E[X_3]=-\boldsymbol{\alpha}_3\mathbf{T}_3^{-1}\mathbf{e}=\tfrac{1}{10}+\tfrac{1}{7}\approx 0.2429,
+\qquad
+\mathrm{Var}(X_3)=\tfrac{1}{100}+\tfrac{1}{49}\approx 0.0304.
+\]
+The mean agrees with~\eqref{eq:MTTF-minor}, which for an element with only minor failures adds up the mean sojourn times in the acceptable states. Pipe $4$ has exactly the same representation~\eqref{eq:app-PH3}, the only difference being that $X_3$ and $X_4$ are independent random variables.
+
+%----------------------------------------------------------------------
+\section{Parallel blocks: the maximum property}
+\label{sec:app-blocks}
+%----------------------------------------------------------------------
+
+We move from the units to the two parallel blocks of Figure~\ref{fig:app-scheme}. A parallel block meets the demand while at least one of its pipes does, and stops doing so when both fail. Its lifetime is the maximum of the lifetimes of its units, and Proposition~\ref{prop:PH-max} directly provides a phase-type representation.
+
+It is worth justifying that the maximum is really what we are looking for. Block $1$--$2$ delivers a flow $G_1(t)+G_2(t)$ that equals $3.5$, $1.5$ or $2$ depending on whether both pipes, only pipe $1$ or only pipe $2$ are active, and equals $0$ when both have failed. As $w=1$, the block is acceptable exactly while $t<\max\{X_1,X_2\}$. In block $3$--$4$ the flow $G_3(t)+G_4(t)$ takes the values $8$, $5.8$, $4$, $3.6$ or $1.8$ while at least one pipe is at a positive level, all of them greater than or equal to $1$, and equals $0$ only when both have reached level $0$. The block is acceptable exactly while $t<\max\{X_3,X_4\}$. In both cases the demand is low enough for no combination with an active pipe to be insufficient, and that is why each block reduces to a maximum.
+
+\begin{remark}
+The demand decides which levels count as active phases and whether the system can be decomposed into blocks. With $w=1$ each block complies as long as it has one pipe left at a positive level. With $w=3$ this is not the case. In block $3$--$4$ the pair of levels $(1.8,1.8)$ is acceptable and the pair $(1.8,0)$ is not, so acceptability depends on both pipes at once and the lifetime of the block is not the maximum of those of its units. It is still a phase-type variable, because it is an absorption time, but it is no longer obtained with Proposition~\ref{prop:PH-max}.
+\end{remark}
+
+\subsubsection*{Parallel block 1--2}
+
+We apply Proposition~\ref{prop:PH-max} to $X_1$ and $X_2$, with $(\boldsymbol{\alpha},\mathbf{T})=(1,-7)$ and $(\boldsymbol{\beta},\mathbf{S})=(1,-10)$. The transient phases of the maximum are organised into three regions, in the order of the proposition. First, both pipes active, which is the product of the phase spaces and here has a single phase. Second, pipe $1$ has failed and only pipe $2$ remains, with generator $\mathbf{S}$. Third, pipe $2$ has failed and only pipe $1$ remains, with generator $\mathbf{T}$. Each phase is identified by the pair of levels $(G_1,G_2)$ of the two pipes, so the three phases are $(1.5,2)$, $(0,2)$ and $(1.5,0)$. As $\mathbf{T}\oplus\mathbf{S}=-17$, $\mathbf{T}^{0}\otimes\mathbf{I}=7$ and $\mathbf{I}\otimes\mathbf{S}^{0}=10$, the representation of $X_{12}:=\max\{X_1,X_2\}$ is, with the states indicated next to the rows and columns,
+\begin{equation}
+\label{eq:app-PH12}
+\setlength{\statecol}{1.9em}
+\boldsymbol{\alpha}_{12}=(1,\ 0,\ 0),
+\qquad
+\begin{array}{@{}r@{\,}c@{}c@{}c@{}}
+ & \begin{array}{ccc}
+ \cell{\state{1.5,2}} & \cell{\state{0,2}} & \cell{\state{1.5,0}}
+ \end{array} & & \\
+\mathbf{T}_{12}=
+\begin{array}{r}
+\state{1.5,2}\\ \state{0,2}\\ \state{1.5,0}
+\end{array}
+&
+\left(
+\begin{array}{ccc}
+\cell{-17} & \cell{7} & \cell{10}\\
+0 & -10 & 0\\
+0 & 0 & -7
+\end{array}
+\right)
+& ,\qquad \mathbf{T}_{12}^{0}= &
+\begin{pmatrix}
+0\\ 10\\ 7
+\end{pmatrix}.
+\end{array}
+\end{equation}
+The matrix can be read immediately. The process starts from phase $(1.5,2)$, ``both active'', which is left at rate $17=7+10$, the minimum of two exponentials. At rate $7$ pipe $1$ fails and the process moves to $(0,2)$, ``only pipe $2$ remains'', and at rate $10$ pipe $2$ fails and it moves to $(1.5,0)$, ``only pipe $1$ remains''. From these two phases there are no further internal transitions, and the block fails at the rate of the surviving pipe, which is what $\mathbf{T}_{12}^{0}$ contains. As the three phases have different exit rates, \eqref{eq:F-PH} and~\eqref{eq:moments-PH} can be evaluated by hand,
+\begin{equation}
+\label{eq:app-R12}
+\begin{aligned}
+R_{12}(t)&=\boldsymbol{\alpha}_{12}\exp(\mathbf{T}_{12}t)\,\mathbf{e}
+=e^{-7t}+e^{-10t}-e^{-17t},\\
+E[X_{12}]&=-\boldsymbol{\alpha}_{12}\mathbf{T}_{12}^{-1}\mathbf{e}
+=\tfrac{1}{17}+\tfrac{7}{17}\cdot\tfrac{1}{10}+\tfrac{10}{17}\cdot\tfrac{1}{7}\approx 0.1840.
+\end{aligned}
+\end{equation}
+The reliability is, as expected, $1-(1-e^{-7t})(1-e^{-10t})$, and the mean reads as a trajectory. First one waits for the minimum of the two lives, with mean $1/17$, and then, with probability $7/17$, pipe $2$ survives for a residual time with mean $1/10$, and with probability $10/17$ pipe $1$ survives for a residual time with mean $1/7$. The memoryless property of the exponential, recalled in Chapter~\ref{ch:ctmc}, allows us to forget how long the first stage has lasted.
+
+\subsubsection*{Parallel block 3--4}
+
+Now $(\boldsymbol{\alpha},\mathbf{T})=(\boldsymbol{\beta},\mathbf{S})=(\boldsymbol{\alpha}_3,\mathbf{T}_3)$, both of order $2$. The ``both active'' region has $2\cdot 2=4$ phases, the pairs of levels $(4,4)$, $(4,1.8)$, $(1.8,4)$ and $(1.8,1.8)$, where the first coordinate is the level of pipe $3$ and the second one that of pipe $4$. The region ``only pipe $4$ remains'' has two phases, $(0,4)$ and $(0,1.8)$, and the region ``only pipe $3$ remains'' another two, $(4,0)$ and $(1.8,0)$. The total order is $4+2+2=8$. The upper left block is the Kronecker sum $\mathbf{T}_3\oplus\mathbf{T}_3=\mathbf{T}_3\otimes\mathbf{I}_2+\mathbf{I}_2\otimes\mathbf{T}_3$, in which the first term degrades pipe $3$ while keeping pipe $4$ fixed and the second one does the opposite. The coupling blocks are $\mathbf{T}_3^{0}\otimes\mathbf{I}_2$, which leads to ``only pipe $4$ remains'' when pipe $3$ is absorbed from its level $1.8$, and $\mathbf{I}_2\otimes\mathbf{T}_3^{0}$, which leads to ``only pipe $3$ remains'' when pipe $4$ fails. The representation of $X_{34}:=\max\{X_3,X_4\}$ is $\boldsymbol{\alpha}_{34}=(1,0,0,0,\ 0,0,\ 0,0)$ and, with the states indicated next to the rows and columns,
+\begin{equation}
+\label{eq:app-PH34}
+\setlength{\statecol}{2.1em}
+\setlength{\arraycolsep}{3pt}
+\begin{array}{@{}r@{\,}c@{}c@{}c@{}}
+ & \begin{array}{cccc\blocksep cc\blocksep cc}
+ \cell{\state{4,4}} & \cell{\state{4,1.8}} & \cell{\state{1.8,4}} & \cell{\state{1.8,1.8}} & \cell{\state{0,4}} & \cell{\state{0,1.8}} & \cell{\state{4,0}} & \cell{\state{1.8,0}}
+ \end{array} & & \\
+\mathbf{T}_{34}=
+\begin{array}{r}
+\state{4,4}\\ \state{4,1.8}\\ \state{1.8,4}\\ \state{1.8,1.8}\\ \noalign{\vskip\arrayrulewidth}
+\state{0,4}\\ \state{0,1.8}\\ \noalign{\vskip\arrayrulewidth}
+\state{4,0}\\ \state{1.8,0}
+\end{array}
+&
+\left(
+\begin{array}{cccc|cc|cc}
+\cell{-20} & \cell{10} & \cell{10} & \cell{0} & \cell{0} & \cell{0} & \cell{0} & \cell{0}\\
+0 & -17 & 0 & 10 & 0 & 0 & 7 & 0\\
+0 & 0 & -17 & 10 & 7 & 0 & 0 & 0\\
+0 & 0 & 0 & -14 & 0 & 7 & 0 & 7\\
+\hline
+0 & 0 & 0 & 0 & -10 & 10 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & -7 & 0 & 0\\
+\hline
+0 & 0 & 0 & 0 & 0 & 0 & -10 & 10\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & -7
+\end{array}
+\right)
+& ,\qquad \mathbf{T}_{34}^{0}= &
+\begin{pmatrix}
+0\\0\\0\\0\\0\\7\\0\\7
+\end{pmatrix}.
+\end{array}
+\end{equation}
+The lines separate the three regions of phases. It is worth following a trajectory. The process starts from $(4,4)$ and, at rate $20$, one of the two pipes drops to $1.8$. If it is pipe $4$, the process moves to $(4,1.8)$. From there, at rate $10$ pipe $3$ drops to $1.8$ and $(1.8,1.8)$ is reached, and at rate $7$ pipe $4$ reaches $0$ and the process jumps to phase $(4,0)$ of the region ``only pipe $3$ remains'', which is the entry $7$ in row $(4,1.8)$ and column $(4,0)$. Once there, pipe $3$ goes through its two phases as in~\eqref{eq:app-PH3} and the block is absorbed when it reaches level $0$. The vector $\mathbf{T}_{34}^{0}$ confirms that the block can only fail from phases $(0,1.8)$ and $(1.8,0)$, in which a single pipe remains and is at level $1.8$. The measures of $X_{34}$ are obtained numerically from~\eqref{eq:F-PH} and~\eqref{eq:moments-PH} with this representation, with $E[X_{34}]\approx 0.3349$ years.
+
+\subsubsection*{Numerical reading}
+
+Table~\ref{tab:app-blocks} gives the order of the representation, the mean, the standard deviation and the reliability at three times for each block and its units, and Figure~\ref{fig:app-R-blocks} shows the reliability curves. Two features deserve comment. In parallel block $1$--$2$ redundancy improves the mean life from $0.1429$ and $0.1000$ years to $0.1840$ years, a moderate gain, because the maximum of two variables that tend to be small is still small. In parallel block $3$--$4$ the gain is more visible in the short term, with a reliability at $0.1$ years of $0.9587$ compared with $0.7969$ for a single pipe. For that block to fail early both units must fail, and each of them must go through two phases, which makes $R_{34}(t)$ very flat near the origin. Except for those of pipes $1$ and $2$, all the curves have zero slope at $t=0$. By~\eqref{eq:f-PH}, $R'(0)=-f(0)=-\boldsymbol{\alpha}\mathbf{T}^{0}$, which vanishes when absorption cannot be reached directly from the initial phase. A pipe of type $3$ must first go through level $1.8$, and a parallel block needs both of its units to fail. Exponentials, in contrast, start with slope $-\lambda$. Pipe $3$ also illustrates Theorem~\ref{thm:aldous-shepp}. Its coefficient of variation is $0.718$, very close to the bound $1/\sqrt{2}\approx 0.707$, because with rates $10$ and $7$ it behaves almost like an Erlang of order $2$.
+
+\begin{table}[htbp]
+\centering
+\input{tables/units_and_blocks}
+\caption{Measures of the units and of the parallel blocks. Order of the phase-type representation, mean and standard deviation of the lifetime (in years) and reliability at times $t=0.1$, $0.25$ and $0.5$ years.}
+\label{tab:app-blocks}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/block_reliability.pdf}
+\caption{Reliability $R(t)=\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e}$ of the parallel blocks compared with that of their units. On the left, parallel block $1$--$2$ (dash-dotted line), with lifetime $\max\{X_1,X_2\}$. On the right, parallel block $3$--$4$ (dashed line), with lifetime $\max\{X_3,X_4\}$.}
+\label{fig:app-R-blocks}
+\end{figure}
+
+\begin{note}
+The orders $3$ and $8$ of~\eqref{eq:app-PH12} and~\eqref{eq:app-PH34} correspond to the count $m_1m_2+m_1+m_2$ of Section~\ref{sec:PH-closure}. In block $3$--$4$ the phases $(4,1.8)$ and $(1.8,4)$ are symmetric, as are the two regions with a single pipe, so there is an equivalent representation of lower order obtained by aggregating phases, in the sense of Section~\ref{sec:PH-repr}. We have preferred to keep the complete representation because each phase has a precise physical meaning.
+\end{note}
+
+%----------------------------------------------------------------------
+\section{The series system: the minimum property}
+\label{sec:app-series}
+%----------------------------------------------------------------------
+
+The two blocks are in series. The flow that reaches $E$ is the minimum of the flows of the two segments, by~\eqref{eq:app-phi}, and the system meets the demand if and only if each block meets it separately. Indeed, $\min\{G_1+G_2,\,G_3+G_4\}\geq 1$ is equivalent to both terms being greater than or equal to $1$, and in the previous section we saw that this happens exactly while each block keeps some active pipe. The system fails at the first time at which either block fails, and its lifetime is
+\begin{equation}
+\label{eq:app-Tsys}
+T_{\mathrm{sys}}=\min\{X_{12},\,X_{34}\}
+=\min\bigl\{\max\{X_1,X_2\},\ \max\{X_3,X_4\}\bigr\}.
+\end{equation}
+For the original system, without pipe $4$, the same reasoning leads to
+\begin{equation}
+\label{eq:app-Torig}
+T_{\mathrm{orig}}=\min\{X_{12},\,X_3\}
+=\min\bigl\{\max\{X_1,X_2\},\ X_3\bigr\}.
+\end{equation}
+Since $X_{12}$, $X_{34}$ and $X_3$ are phase-type and independent, Proposition~\ref{prop:PH-min} provides a phase-type representation in both cases. It is enough to take the Kronecker product of the initial vectors and the Kronecker sum of the generators.
+
+\subsubsection*{The original system, without pipe 4}
+
+We start from $(\boldsymbol{\alpha}_{12},\mathbf{T}_{12})$, of order $3$, and $(\boldsymbol{\alpha}_3,\mathbf{T}_3)$, of order $2$. The representation of $T_{\mathrm{orig}}$ has order $3\cdot 2=6$, with initial vector $\boldsymbol{\alpha}_{\mathrm{orig}}=\boldsymbol{\alpha}_{12}\otimes\boldsymbol{\alpha}_3=(1,0,0,0,0,0)$ and generator $\mathbf{T}_{\mathrm{orig}}=\mathbf{T}_{12}\oplus\mathbf{T}_3=\mathbf{T}_{12}\otimes\mathbf{I}_2+\mathbf{I}_3\otimes\mathbf{T}_3$. The phases are the pairs (phase of block $1$--$2$, level of pipe $3$), ordered as in the Kronecker product. Writing each phase as the triple of levels $(G_1,G_2,G_3)$, they are
+\[
+(1.5,2,4),\ (1.5,2,1.8),\ (0,2,4),\ (0,2,1.8),\ (1.5,0,4),\ (1.5,0,1.8),
+\]
+that is, both pipes of the first segment active, only pipe $2$ or only pipe $1$, combined with levels $4$ and $1.8$ of pipe $3$. Explicitly, with the states indicated next to the rows and columns,
+\begin{equation}
+\label{eq:app-PHorig}
+\setlength{\statecol}{2.6em}
+\setlength{\arraycolsep}{3pt}
+\begin{array}{@{}r@{\,}c@{}c@{}c@{}}
+ & \begin{array}{cc\blocksep cc\blocksep cc}
+ \cell{\state{1.5,2,4}} & \cell{\state{1.5,2,1.8}} & \cell{\state{0,2,4}} & \cell{\state{0,2,1.8}} & \cell{\state{1.5,0,4}} & \cell{\state{1.5,0,1.8}}
+ \end{array} & & \\
+\mathbf{T}_{\mathrm{orig}}=
+\begin{array}{r}
+\state{1.5,2,4}\\ \state{1.5,2,1.8}\\ \noalign{\vskip\arrayrulewidth}
+\state{0,2,4}\\ \state{0,2,1.8}\\ \noalign{\vskip\arrayrulewidth}
+\state{1.5,0,4}\\ \state{1.5,0,1.8}
+\end{array}
+&
+\left(
+\begin{array}{cc|cc|cc}
+\cell{-27} & \cell{10} & \cell{7} & \cell{0} & \cell{10} & \cell{0}\\
+0 & -24 & 0 & 7 & 0 & 10\\
+\hline
+0 & 0 & -20 & 10 & 0 & 0\\
+0 & 0 & 0 & -17 & 0 & 0\\
+\hline
+0 & 0 & 0 & 0 & -17 & 10\\
+0 & 0 & 0 & 0 & 0 & -14
+\end{array}
+\right)
+& ,\qquad \mathbf{T}_{\mathrm{orig}}^{0}= &
+\begin{pmatrix}
+0\\ 7\\ 10\\ 17\\ 7\\ 14
+\end{pmatrix}.
+\end{array}
+\end{equation}
+The three diagonal blocks are copies of $\mathbf{T}_3$ shifted by the exit rate of the corresponding phase of block $1$--$2$, that is, $\mathbf{T}_3-17\mathbf{I}$, $\mathbf{T}_3-10\mathbf{I}$ and $\mathbf{T}_3-7\mathbf{I}$. The blocks $7\mathbf{I}_2$ and $10\mathbf{I}_2$ in the first block row are the transitions of block $1$--$2$, which change the first coordinate and leave the level of pipe $3$ untouched. In each phase, the exit vector adds up the two causes of system failure. From $(1.5,2,1.8)$ only pipe $3$ can fail, at rate $7$. From $(0,2,4)$ only block $1$--$2$ can fail, at rate $10$. From $(0,2,1.8)$ either of them can fail, at rate $10+7=17$. Unlike for the maxima, here absorption is possible from almost every phase, because the fall of one of the two segments is enough. The measures are obtained from~\eqref{eq:F-PH}, \eqref{eq:f-PH} and~\eqref{eq:moments-PH} with this representation, and by the independence of the segments the product $R_{\mathrm{orig}}(t)=R_{12}(t)R_3(t)$ also holds. Numerically, $\mathrm{MTTF}_{\mathrm{orig}}\approx0.1278$ years.
+
+\subsubsection*{The extended system, with pipe 4}
+
+We now combine $(\boldsymbol{\alpha}_{12},\mathbf{T}_{12})$, of order $3$, with $(\boldsymbol{\alpha}_{34},\mathbf{T}_{34})$, of order $8$. The representation of $T_{\mathrm{sys}}$ has order $3\cdot 8=24$, with
+\begin{equation}
+\label{eq:app-PHsys}
+\boldsymbol{\alpha}_{\mathrm{sys}}=\boldsymbol{\alpha}_{12}\otimes\boldsymbol{\alpha}_{34},
+\qquad
+\mathbf{T}_{\mathrm{sys}}=\mathbf{T}_{12}\oplus\mathbf{T}_{34}
+=
+\left(
+\begin{array}{c|c|c}
+\mathbf{T}_{34}-17\mathbf{I}_8 & 7\mathbf{I}_8 & 10\mathbf{I}_8\\
+\hline
+\mathbf{0} & \mathbf{T}_{34}-10\mathbf{I}_8 & \mathbf{0}\\
+\hline
+\mathbf{0} & \mathbf{0} & \mathbf{T}_{34}-7\mathbf{I}_8
+\end{array}
+\right).
+\end{equation}
+The initial vector equals $1$ in the first phase and $0$ in the other $23$. The matrix has the same structure as~\eqref{eq:app-PHorig}, with blocks of size $8$ instead of $2$. Each phase is a pair (phase of block $1$--$2$, phase of block $3$--$4$), which is written as the quadruple of levels $(G_1,G_2,G_3,G_4)$, from $(1.5,2,4,4)$ to $(1.5,0,1.8,0)$. Thus the $24$ transient states describe both which pipes remain active in each segment and the level of each pipe of type $3$. We do not write out the matrix with its $24$ states, because it is obtained from~\eqref{eq:app-PH34} simply by prefixing each state of $\mathbf{T}_{34}$ with the levels of pipes $1$ and $2$. In each phase, the exit vector $\mathbf{T}_{\mathrm{sys}}^{0}=-\mathbf{T}_{\mathrm{sys}}\mathbf{e}$ adds up the failure rate of block $1$--$2$ ($0$, $10$ or $7$ depending on the first coordinate) and that of block $3$--$4$ ($0$ or $7$ depending on the second one). The block triangular structure is preserved, so $\mathbf{T}_{\mathrm{sys}}$ is an acyclic phase-type generator and the computation of $\exp(\mathbf{T}_{\mathrm{sys}}t)$ and $\mathbf{T}_{\mathrm{sys}}^{-1}$ is immediate.
+
+\subsubsection*{Numerical reading}
+
+Table~\ref{tab:app-systems} compares both systems and Figure~\ref{fig:app-systems} shows their reliability and density functions. Pipe $4$ raises the mean time to failure from $0.1278$ to $0.1527$ years, $19.5$\% more, and increases the reliability at every time. The improvement is, however, smaller than might be expected from duplicating a whole segment, and the phase-type representation explains why. The curve of the extended system lies very close to that of block $1$--$2$ and far from that of block $3$--$4$. In a series structure the lifetime is the minimum of the lifetimes of the segments, so $T_{\mathrm{sys}}\leq X_{12}$ and $\mathrm{MTTF}_{\mathrm{sys}}\leq E[X_{12}]\approx 0.1840$ years, whatever the number of pipes added between $D$ and $E$. The reinforced segment has a mean life of $0.3349$ years, but segment $C$--$D$ only of $0.1840$, and that is now the bottleneck. This is the classical conclusion that redundancy should be placed at the weakest link, which is quantified exactly here.
+
+\begin{table}[htbp]
+\centering
+\input{tables/systems_without_repair}
+\caption{Comparison of the original system, with lifetime $\min\{\max\{X_1,X_2\},X_3\}$, and the extended system, with lifetime $\min\{\max\{X_1,X_2\},\max\{X_3,X_4\}\}$. Times in years.}
+\label{tab:app-systems}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/system_reliability_density.pdf}
+\caption{On the left, reliability of the original and extended systems together with that of the two parallel blocks of the extended system. On the right, densities $f(t)=\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{T}^{0}$ of the lifetime of both systems.}
+\label{fig:app-systems}
+\end{figure}
+
+The above analysis rests on the no-repair hypothesis. With repairs, a failed pipe may work again before its partner fails, and the lifetime of a parallel block is no longer the maximum of those of its units. The next section shows that the same Kronecker operations make it possible to build the generator of the complete system without enumerating its states by hand, and that the minimum property is still valid between the two blocks.
+
+%----------------------------------------------------------------------
+\section{The system with repairs: joint distribution}
+\label{sec:app-joint}
+%----------------------------------------------------------------------
+
+Until now no pipe was repaired. We now drop that hypothesis and return to the original approach of \cite{Lisnianski}, in which every failed or degraded pipe is repaired. With repairs a unit can return to a better level, level $0$ is no longer absorbing and the lifetime of a parallel block is no longer the maximum of those of its pipes. The maximum property, Proposition~\ref{prop:PH-max}, no longer describes the blocks, and the natural object of study becomes the \emph{joint distribution} of the levels $\bigl(G_1(t),G_2(t),G_3(t),G_4(t)\bigr)$, from which the distribution of the performance $G(t)$ and the measures~\eqref{eq:measures-MSS} follow. At the end of the section we shall see that the minimum property, in contrast, is preserved.
+
+The general procedure of Section~\ref{sec:mss-systems} enumerates the states of the system, fills in the generator transition by transition by means of~\eqref{eq:Q-system} and solves the forward equations. For the extended system this means $36$ states, and its transition diagram is already hard to draw and to read. In this section we show that the matrix tools of the previous sections make it possible to build the generator of the system as a Kronecker sum of the matrices of its units, to compute the joint distribution with the exponential of that generator without solving a large system of differential equations by hand, and to recover the reliability as a phase-type distribution.
+
+\subsubsection*{The repairable units}
+
+The failure rates are those of Section~\ref{sec:app-system}, and the repair rates are those of the example in \cite{Lisnianski}. A failed pipe $1$ returns to level $1.5$ at rate $\mu^{(1)}=100$, and a failed pipe $2$ returns to level $2$ at rate $\mu^{(2)}=80$. Pipes $3$ and $4$ only have minor repairs, from level $1.8$ to level $4$ at rate $\mu^{(3)}_{2,3}=\mu^{(4)}_{2,3}=110$ and from level $0$ to level $1.8$ at rate $\mu^{(3)}_{1,2}=\mu^{(4)}_{1,2}=120$, with the subscripts of Section~\ref{sec:mss-elements}.
+
+Each pipe $j$ is now an irreducible CTMC with set of levels $\mathbf{g}^{(j)}$. We write the levels as column vectors ordered from best to worst,
+\[
+\mathbf{g}^{(1)}=(1.5,\ 0)^{\top},\qquad
+\mathbf{g}^{(2)}=(2,\ 0)^{\top},\qquad
+\mathbf{g}^{(3)}=\mathbf{g}^{(4)}=(4,\ 1.8,\ 0)^{\top},
+\]
+so that, as with the phases of the previous sections, the first state is the starting one. We gather the rates of each unit in its generator $\mathbf{Q}_j$, whose entry $(i,k)$, with $i\neq k$, is the rate $q_{ik}$ of moving from level $i$ to level $k$ in the notation of Chapter~\ref{ch:ctmc}, and whose diagonal is completed so that the rows sum to zero. With the levels indicated next to the rows and columns,
+\begin{equation}
+\label{eq:app-Qj}
+\setlength{\statecol}{2.2em}\setlength{\arraycolsep}{4pt}
+\begin{gathered}
+\begin{array}{@{}r@{\,}c@{}}
+ & \begin{array}{cc}
+ \cell{\scriptstyle 1.5} & \cell{\scriptstyle 0}
+ \end{array}\\
+\mathbf{Q}_1=
+\begin{array}{r}
+\scriptstyle 1.5\\ \scriptstyle 0
+\end{array}
+&
+\left(
+\begin{array}{cc}
+\cell{-7} & \cell{7}\\
+100 & -100
+\end{array}
+\right),
+\end{array}
+\quad
+\begin{array}{@{}r@{\,}c@{}}
+ & \begin{array}{cc}
+ \cell{\scriptstyle 2} & \cell{\scriptstyle 0}
+ \end{array}\\
+\mathbf{Q}_2=
+\begin{array}{r}
+\scriptstyle 2\\ \scriptstyle 0
+\end{array}
+&
+\left(
+\begin{array}{cc}
+\cell{-10} & \cell{10}\\
+80 & -80
+\end{array}
+\right),
+\end{array}
+\\[1ex]
+\begin{array}{@{}r@{\,}c@{}}
+ & \begin{array}{ccc}
+ \cell{\scriptstyle 4} & \cell{\scriptstyle 1.8} & \cell{\scriptstyle 0}
+ \end{array}\\
+\mathbf{Q}_3=
+\begin{array}{r}
+\scriptstyle 4\\ \scriptstyle 1.8\\ \scriptstyle 0
+\end{array}
+&
+\left(
+\begin{array}{ccc}
+\cell{-10} & \cell{10} & \cell{0}\\
+110 & -117 & 7\\
+0 & 120 & -120
+\end{array}
+\right),
+\end{array}
+\end{gathered}
+\end{equation}
+and $\mathbf{Q}_4=\mathbf{Q}_3$. Failures are above the diagonal and repairs below it. If the repair rates are set to zero, that is, the entries of $\mathbf{Q}_j$ below the diagonal, and the diagonal is completed again, the restriction of $\mathbf{Q}_j$ to the positive levels is the representation $\mathbf{T}_j$ of Section~\ref{sec:app-units}.
+
+\subsubsection*{State space and system performance}
+
+A state of the extended system is a quadruple of levels $(G_1,G_2,G_3,G_4)$, and there are $2\cdot 2\cdot 3\cdot 3=36$ of them. We number them $i=1,\ldots,36$ in the order of the Kronecker product, which is that of the matrix $\mathbf{Q}$ built below,
+\[
+(1.5,2,4,4),\ (1.5,2,4,1.8),\ (1.5,2,4,0),\ (1.5,2,1.8,4),\ \ldots,\ (0,0,0,0).
+\]
+State $1$ is the one in which all four pipes are at their best level.
+
+By~\eqref{eq:app-phi}, the performance of state $i$ is $g_i=\min\{G_1+G_2,\,G_3+G_4\}$, and we gather these values in the column vector $\mathbf{g}=(g_1,\ldots,g_{36})^{\top}$. Table~\ref{tab:app-G} shows them. Each row fixes the levels of pipes $1$ and $2$, each column those of pipes $3$ and $4$, and each cell is the minimum of the two sums that appear in the margins. For example, with pipe $1$ at level $1.5$, pipe $2$ failed, pipe $3$ at level $1.8$ and pipe $4$ failed, we read row $(1.5,0)$ and column $(1.8,0)$, and $G=\min\{1.5,\,1.8\}=1.5$. Read by rows, the table is the vector $\mathbf{g}$.
+
+\begin{table}[htbp]
+\centering
+\input{tables/state_performance}
+\caption{Performance $G$ of the $36$ states of the extended system. The rows are the levels of pipes $1$ and $2$ and the columns those of pipes $3$ and $4$. In bold, the states with $G=0$, unacceptable for $w=1$.}
+\label{tab:app-G}
+\end{table}
+
+With $w=1$ the unacceptable states are those with $G=0$, marked in bold. They occupy the last row, in which pipes $1$ and $2$ have failed, and the last column, in which pipes $3$ and $4$ have failed. There are $12$ of them, and the remaining $24$ are acceptable. These are the same combinations that formed the phases of $\mathbf{T}_{\mathrm{sys}}$ in Section~\ref{sec:app-series}. In the original system there are $12$ states, of which $6$ are acceptable.
+
+\subsubsection*{The system generator}
+
+The generator of the system is the Kronecker sum of the generators of its units,
+\begin{equation}
+\label{eq:app-Q}
+\mathbf{Q}=\mathbf{Q}_1\oplus\mathbf{Q}_2\oplus\mathbf{Q}_3\oplus\mathbf{Q}_4,
+\end{equation}
+of order $36$. Let us see that it is exactly the generator produced by rule~\eqref{eq:Q-system}. For two units, the entry of $\mathbf{Q}_1\oplus\mathbf{Q}_2=\mathbf{Q}_1\otimes\mathbf{I}+\mathbf{I}\otimes\mathbf{Q}_2$ in row $(i,k)$ and column $(j,l)$ is
+\[
+q^{(1)}_{ij}\,\delta_{kl}+\delta_{ij}\,q^{(2)}_{kl},
+\]
+where $\delta$ is the Kronecker delta. If both coordinates change, the entry is zero, and if exactly one changes, it equals the rate of the unit that changes. That is precisely~\eqref{eq:Q-system}, which does not allow simultaneous transitions of two elements. On the diagonal the entry equals $q^{(1)}_{ii}+q^{(2)}_{kk}$, that is, minus the sum of the exit rates of the two units, which is what conservation of rows requires. The argument extends to four units because the Kronecker sum is associative. The generator of the system is not filled in state by state. It is obtained from the four matrices $\mathbf{Q}_j$ in a single operation.
+
+The structure of $\mathbf{Q}$ is easier to read if the units are grouped by blocks. For block $1$--$2$, with the states indicated next to the rows and columns,
+\[
+\setlength{\statecol}{1.9em}
+\begin{array}{@{}r@{\,}c@{}}
+ & \begin{array}{cccc}
+ \cell{\state{1.5,2}} & \cell{\state{1.5,0}} & \cell{\state{0,2}} & \cell{\state{0,0}}
+ \end{array}\\
+\mathbf{Q}_{12}=\mathbf{Q}_1\oplus\mathbf{Q}_2=
+\begin{array}{r}
+\state{1.5,2}\\ \state{1.5,0}\\ \state{0,2}\\ \state{0,0}
+\end{array}
+&
+\left(
+\begin{array}{cccc}
+\cell{-17} & \cell{10} & \cell{7} & \cell{0}\\
+80 & -87 & 0 & 7\\
+100 & 0 & -110 & 10\\
+0 & 100 & 80 & -180
+\end{array}
+\right),
+\end{array}
+\]
+and for block $3$--$4$,
+\begin{equation}
+\label{eq:app-Q34}
+\setlength{\statecol}{2.1em}
+\setlength{\arraycolsep}{3pt}
+\begin{array}{@{}r@{\,}c@{}}
+ & \begin{array}{ccccccccc}
+ \cell{\state{4,4}} & \cell{\state{4,1.8}} & \cell{\state{4,0}} & \cell{\state{1.8,4}} & \cell{\state{1.8,1.8}} & \cell{\state{1.8,0}} & \cell{\state{0,4}} & \cell{\state{0,1.8}} & \cell{\state{0,0}}
+ \end{array}\\
+\mathbf{Q}_{34}=
+\begin{array}{r}
+\state{4,4}\\ \state{4,1.8}\\ \state{4,0}\\ \state{1.8,4}\\ \state{1.8,1.8}\\ \state{1.8,0}\\ \state{0,4}\\ \state{0,1.8}\\ \state{0,0}
+\end{array}
+&
+\left(
+\begin{array}{ccccccccc}
+\cell{-20} & \cell{10} & \cell{0} & \cell{10} & \cell{0} & \cell{0} & \cell{0} & \cell{0} & \cell{0}\\
+110 & -127 & 7 & 0 & 10 & 0 & 0 & 0 & 0\\
+0 & 120 & -130 & 0 & 0 & 10 & 0 & 0 & 0\\
+110 & 0 & 0 & -127 & 10 & 0 & 7 & 0 & 0\\
+0 & 110 & 0 & 110 & -234 & 7 & 0 & 7 & 0\\
+0 & 0 & 110 & 0 & 120 & -237 & 0 & 0 & 7\\
+0 & 0 & 0 & 120 & 0 & 0 & -130 & 10 & 0\\
+0 & 0 & 0 & 0 & 120 & 0 & 110 & -237 & 7\\
+0 & 0 & 0 & 0 & 0 & 120 & 0 & 120 & -240
+\end{array}
+\right).
+\end{array}
+\end{equation}
+Then $\mathbf{Q}=\mathbf{Q}_{12}\oplus\mathbf{Q}_{34}=\mathbf{Q}_{12}\otimes\mathbf{I}_9+\mathbf{I}_4\otimes\mathbf{Q}_{34}$ is the block matrix
+\begin{equation}
+\label{eq:app-Qblocks}
+\mathbf{Q}=
+\left(
+\begin{array}{c|c|c|c}
+\mathbf{Q}_{34}-17\mathbf{I}_9 & 10\mathbf{I}_9 & 7\mathbf{I}_9 & \mathbf{0}\\
+\hline
+80\mathbf{I}_9 & \mathbf{Q}_{34}-87\mathbf{I}_9 & \mathbf{0} & 7\mathbf{I}_9\\
+\hline
+100\mathbf{I}_9 & \mathbf{0} & \mathbf{Q}_{34}-110\mathbf{I}_9 & 10\mathbf{I}_9\\
+\hline
+\mathbf{0} & 100\mathbf{I}_9 & 80\mathbf{I}_9 & \mathbf{Q}_{34}-180\mathbf{I}_9
+\end{array}
+\right).
+\end{equation}
+It has the same structure as~\eqref{eq:app-PHsys}, with two differences. Now there are blocks below the diagonal, which are the repairs of block $1$--$2$, and $\mathbf{Q}_{34}$ in turn contains the repairs of block $3$--$4$. Each diagonal block makes pipes $3$ and $4$ evolve with the state of pipes $1$ and $2$ fixed, and each off-diagonal block is a failure or a repair of pipe $1$ or pipe $2$ that leaves the other two untouched.
+
+\subsubsection*{The joint distribution}
+
+Let $p_i(t)$ be the probability that the system is in state $i$ at time $t$, and $\mathbf{p}(t)=(p_1(t),\ldots,p_{36}(t))$. This row vector is the joint distribution of the levels of the four pipes. By the forward equations~\eqref{eq:forward}, in matrix form,
+\[
+\mathbf{p}'(t)=\mathbf{p}(t)\mathbf{Q},\qquad \mathbf{p}(0)=(1,0,\ldots,0),
+\]
+and as the state space is finite the solution is
+\begin{equation}
+\label{eq:app-p}
+\mathbf{p}(t)=\mathbf{p}(0)\exp(\mathbf{Q}t),
+\end{equation}
+with the matrix exponential defined by the series of Chapter~\ref{ch:absorbing}. Since $\mathbf{Q}$ is irreducible on a finite space, the limiting distribution $\boldsymbol{\pi}=\lim_{t\to\infty}\mathbf{p}(t)$ exists and is the unique solution of the balance equations~\eqref{eq:balance}, $\boldsymbol{\pi}\mathbf{Q}=\mathbf{0}$ and $\boldsymbol{\pi}\mathbf{e}=1$. Both are computed numerically from $\mathbf{Q}$, without setting up the system of $36$ differential equations by hand.
+
+\subsubsection*{Performance distribution and system measures}
+
+Once $\mathbf{p}(t)$ is known, the distribution of the system performance is obtained by adding the probabilities of the states with the same value of $\mathbf{g}$,
+\[
+P\{G(t)=\gamma\}=\sum_{i:\,g_i=\gamma}p_i(t),\qquad \gamma\in\{0,\ 1.5,\ 1.8,\ 2,\ 3.5\}.
+\]
+Table~\ref{tab:app-distG} shows it for both systems at a time close to the start and in the limit. The measures~\eqref{eq:measures-MSS} also admit a matrix form. Let us first recall what each of them measures. The \emph{instantaneous availability} $A(t,w)=P\{G(t)\geq w\}$ is the probability that the system meets the demand $w$ at time $t$, without requiring that it has not failed before. The \emph{mean performance} $E[G(t)]$ is the expected value of the output performance at time $t$, which in this example is the mean flow that reaches $E$. The \emph{mean performance deficiency} $D(t,w)=E\bigl[\max\{w-G(t),0\}\bigr]$ is the part of the demand that, on average, is left unmet at time $t$, and only the unacceptable states contribute to it. If $\mathbf{u}$ is the column vector with $u_i=1$ when $g_i\geq w$ and $u_i=0$ otherwise, and $\mathbf{d}$ is the vector with $d_i=\max\{w-g_i,0\}$, then
+\begin{equation}
+\label{eq:app-measures}
+A(t,w)=\mathbf{p}(t)\,\mathbf{u},
+\qquad
+E[G(t)]=\mathbf{p}(t)\,\mathbf{g},
+\qquad
+D(t,w)=\mathbf{p}(t)\,\mathbf{d},
+\end{equation}
+and in the stationary regime $\mathbf{p}(t)$ is replaced by $\boldsymbol{\pi}$, as in~\eqref{eq:A-inf}. In this example all the positive performances are greater than or equal to $1.5$, so $d_i=1-u_i$ and the mean deficiency is the unavailability, $D(t,1)=1-A(t,1)$.
+
+\begin{table}[htbp]
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{tables/performance_distribution}
+\caption{Distribution of the performance $G(t)$ of the original and extended systems with repairs, starting from the state in which all the pipes are at their best level, at time $t=0.01$ years and in the limit.}
+\label{tab:app-distG}
+\end{table}
+
+The stationary availability is $0.9927$ for the extended system and $0.9879$ for the original one. Almost all the unavailability of the extended system comes from block $1$--$2$, which has both of its pipes failed with probability $0.0073$, compared with $0.000023$ for block $3$--$4$. Figure~\ref{fig:app-disp} shows $A(t,1)$ and $E[G(t)]$. Both start from the values of the initial state, $1$ and $3.5$, and within a few days practically reach their stationary values, because the repair rates are much larger than the failure rates. The non-zero eigenvalue of $\mathbf{Q}$ closest to zero is $-90$, so convergence takes place on a scale of $1/90$ years, about four days. Table~\ref{tab:app-distG} also shows the effect of the fourth pipe on level $1.8$. In the original system $G=1.8$ is frequent, because it is enough for pipe $3$ to be degraded while pipe $2$ works. In the extended one it is almost impossible, because it requires one pipe of the second segment to be degraded and the other one failed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/availability_with_repair.pdf}
+\caption{Instantaneous availability $A(t,1)=\mathbf{p}(t)\,\mathbf{u}$ (left) and mean performance $E[G(t)]=\mathbf{p}(t)\,\mathbf{g}$ (right) of the original and extended systems with repairs. The dotted lines mark the stationary values.}
+\label{fig:app-disp}
+\end{figure}
+
+\subsubsection*{Reliability with repairs}
+
+Availability allows the system to fail and recover. Reliability requires never having entered the unacceptable region and, according to Section~\ref{sec:mss-systems}, is obtained by merging the unacceptable states into an absorbing one and setting to zero the repairs that would leave it. In matrix form the operation is immediate. If $\mathcal{A}$ is the set of the $24$ acceptable states and $\mathcal{U}$ that of the $12$ unacceptable ones, and we order $\mathbf{Q}$ by blocks according to that partition,
+\[
+\mathbf{Q}=
+\begin{pmatrix}
+\mathbf{Q}_{\mathcal{A}\mathcal{A}} & \mathbf{Q}_{\mathcal{A}\mathcal{U}}\\
+\mathbf{Q}_{\mathcal{U}\mathcal{A}} & \mathbf{Q}_{\mathcal{U}\mathcal{U}}
+\end{pmatrix},
+\]
+the modified chain has generator
+\[
+\begin{pmatrix}
+\mathbf{Q}_{\mathcal{A}\mathcal{A}} & \mathbf{Q}_{\mathcal{A}\mathcal{U}}\mathbf{e}\\
+\mathbf{0} & 0
+\end{pmatrix},
+\]
+which is the form~\eqref{eq:Q-PH} of an absorbing chain. The time to the first failure is, therefore, a phase-type variable of order $24$,
+\begin{equation}
+\label{eq:app-PHrep}
+T_{f}\sim\mathrm{PH}\bigl(\boldsymbol{\alpha}_{\mathrm{rep}},\ \mathbf{T}_{\mathrm{rep}}\bigr),
+\qquad
+\mathbf{T}_{\mathrm{rep}}=\mathbf{Q}_{\mathcal{A}\mathcal{A}},
+\qquad
+\mathbf{T}^{0}_{\mathrm{rep}}=\mathbf{Q}_{\mathcal{A}\mathcal{U}}\mathbf{e},
+\end{equation}
+with $\boldsymbol{\alpha}_{\mathrm{rep}}=(1,0,\ldots,0)$. Since with $w=1$ the unacceptable states are exactly those with $G=0$, the matrix $\mathbf{T}_{\mathrm{rep}}$ is obtained simply by removing from $\mathbf{Q}$ the rows and columns of the states with $G=0$, which in Table~\ref{tab:app-G} are the last row and the last column. The reliability and the mean time to failure are read from the same formulas~\eqref{eq:F-PH} and~\eqref{eq:moments-PH} as in the previous sections,
+\[
+R(t)=\boldsymbol{\alpha}_{\mathrm{rep}}\exp(\mathbf{T}_{\mathrm{rep}}t)\,\mathbf{e},
+\qquad
+\mathrm{MTTF}=-\boldsymbol{\alpha}_{\mathrm{rep}}\mathbf{T}_{\mathrm{rep}}^{-1}\mathbf{e}.
+\]
+This representation generalises that of Section~\ref{sec:app-series}. Its $24$ phases are those of $\mathbf{T}_{\mathrm{sys}}$, in a different order, and its exit vector is the same, because in a coherent system a repair never leads from an acceptable state to an unacceptable one and only failures produce absorption. The only difference lies in the repair rates between acceptable states. If they are set to zero, $\mathbf{T}_{\mathrm{rep}}$ reduces to~\eqref{eq:app-PHsys} and we recover $\mathrm{MTTF}_{\mathrm{sys}}\approx0.1527$ years. The analysis without repairs is thus the particular case of this one in which all the repair rates are zero.
+
+The underlying reason is that the minimum property survives the repairs. Let $Y_{12}$ and $Y_{34}$ be the times at which each block loses both of its pipes for the first time. The blocks evolve independently and the system fails as soon as one of them fails, so $T_f=\min\{Y_{12},Y_{34}\}$. Both times are phase-type. $Y_{12}$ has representation $\bigl((1,0,0),\,\mathbf{T}^{\mathrm{rep}}_{12}\bigr)$, where $\mathbf{T}^{\mathrm{rep}}_{12}$ is the restriction of $\mathbf{Q}_{12}$ to the states $(1.5,2)$, $(1.5,0)$ and $(0,2)$. $Y_{34}$ has representation $\bigl((1,0,\ldots,0),\,\mathbf{T}^{\mathrm{rep}}_{34}\bigr)$, with $\mathbf{T}^{\mathrm{rep}}_{34}$ the restriction of $\mathbf{Q}_{34}$ to its eight states other than $(0,0)$. As the set of acceptable states of the system is the product of both, with the order of~\eqref{eq:app-Qblocks} we have $\mathbf{T}_{\mathrm{rep}}=\mathbf{T}^{\mathrm{rep}}_{12}\oplus\mathbf{T}^{\mathrm{rep}}_{34}$, which is Proposition~\ref{prop:PH-min}. With repairs the maximum property is lost within each block, but the minimum property between blocks is not.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/reliability_with_repair.pdf}
+\caption{Reliability $R(t)$ of the original and extended systems without repairs, with the representations of Section~\ref{sec:app-series}, and with repairs, with representation~\eqref{eq:app-PHrep}.}
+\label{fig:app-R-rep}
+\end{figure}
+
+\subsubsection*{Numerical reading}
+
+Table~\ref{tab:app-rep} gathers the measures of both systems and Figure~\ref{fig:app-R-rep} compares their reliability with and without repairs. Repairs multiply the mean time to the first failure of the extended system by $5.3$, from $0.1527$ to $0.8144$ years. The fourth pipe now improves the $\mathrm{MTTF}$ by $43.6$\%, more than without repairs, because a pipe of the second segment that fails is repaired while the other one sustains the flow. Even so, the conclusion of Section~\ref{sec:app-series} still holds. On its own, with repairs, block $3$--$4$ takes on average about $183.9$ years to lose both of its pipes, and block $1$--$2$ only $0.8179$ years. As $T_f=\min\{Y_{12},Y_{34}\}\leq Y_{12}$, the $\mathrm{MTTF}$ of the system cannot exceed $E[Y_{12}]\approx 0.8179$ years, and its value of $0.8144$ years is practically at that bound. The availability points in the same direction, since almost all the unavailability of the extended system comes from block $1$--$2$. Any further improvement should act on pipes $1$ and $2$.
+
+\begin{table}[htbp]
+\centering
+\input{tables/systems_with_repair}
+\caption{Measures of the original and extended systems with repairs for demand $w=1$. The stationary values come from~\eqref{eq:app-measures} with $\boldsymbol{\pi}$ instead of $\mathbf{p}(t)$, and the $\mathrm{MTTF}$ with repair from~\eqref{eq:app-PHrep}. The last row repeats, for comparison, the $\mathrm{MTTF}$ without repairs from Table~\ref{tab:app-systems}.}
+\label{tab:app-rep}
+\end{table}
+
+The advantages of this approach over the procedure of Section~\ref{sec:mss-systems} are discussed in the Conclusions.

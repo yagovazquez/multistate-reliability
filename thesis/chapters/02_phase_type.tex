@@ -1,0 +1,709 @@
+\chapter{Absorbing Markov chains: phase-type distributions and Markovian arrival processes (MAPs)}
+\chaptermark{Absorbing chains: PH and MAP}
+\label{ch:absorbing}
+
+In the previous chapter we studied continuous-time Markov chains (CTMCs) without restricting the nature of their states. In many applications, however, the object of interest is not the stationary regime of an irreducible chain, but the time that the process takes to leave a set of transient states and become trapped in an absorbing state. That absorption time is, for example, the useful life of a component, the duration of a repair or the interval between two consecutive failures.
+
+\emph{Phase-type distributions} (PH) formalise precisely this idea. A non-negative random variable is said to be phase-type when it is the absorption time of a finite CTMC with a single absorbing state, all other states being transient. The construction inherits the language of rates and generators from Chapter~\ref{ch:ctmc} and, at the same time, provides a class of distributions that is dense on the positive half-line, closed under the usual operations and compatible with matrix analysis.
+
+When the events of interest are not independent but show correlation over time (packet arrivals in a network, bursts of failures), the one-dimensional description is no longer enough. \emph{Markovian arrival processes} (MAPs) extend the phase-type framework to a counting process governed by an underlying irreducible CTMC. In this chapter we develop both notions, mainly following \cite{He} and relying on \cite{Buchholz} for the aspects of representation, equivalence and parameter fitting.
+
+%======================================================================
+\section{Phase-type distributions}
+\label{sec:PH}
+%======================================================================
+
+\subsection{Introduction}
+\label{sec:PH-intro}
+
+The exponential distribution is, as we saw in Chapter~\ref{ch:ctmc}, the only continuous law with the memoryless property, and it governs the sojourn times of every CTMC in each of its states. Its simplicity is an analytical advantage and, at the same time, a modelling limitation. Many real lifetimes have coefficients of variation different from one, unimodal or multimodal shapes, or tails that are heavier or lighter than the exponential. A natural way of gaining flexibility without leaving the Markovian framework is to combine several exponential phases by means of an absorbing chain.
+
+In its general form each phase has its own rate, the jumps between phases are arbitrary and the initial phase is chosen according to a distribution on the transient phases. The result is the class of phase-type distributions \cite{He}. Intuitively, the system evolves through a finite number of hidden phases, each with an exponential clock, until a jump leads it to absorption. The time elapsed until that moment is the phase-type variable.
+
+From the point of view of \emph{input modelling}, phase-type distributions play a central role. They make it possible to approximate empirical laws observed in times between events (failures, services, arrivals) by an object that fits naturally into larger Markovian models \cite{Buchholz}. That integration is precisely one of the reasons why they appear so often in reliability and in queueing networks.
+
+\subsection{Definition}
+\label{sec:PH-def}
+
+Fix an integer $m\geq 1$ and consider a CTMC $\{I(t),\ t\geq 0\}$ with state space $\{1,2,\ldots,m,m+1\}$ and generator
+\begin{equation}
+\label{eq:Q-PH}
+\mathbf{Q}
+=
+\begin{pmatrix}
+\mathbf{T} & \mathbf{T}^{0}\\
+\mathbf{0} & 0
+\end{pmatrix},
+\end{equation}
+where $\mathbf{T}$ is an $m\times m$ matrix and $\mathbf{T}^{0}$ is a column vector of dimension $m$. Since the rows of $\mathbf{Q}$ sum to zero (conservative matrix), necessarily
+\[
+\mathbf{T}^{0}=-\mathbf{T}\mathbf{e},
+\]
+where $\mathbf{e}$ denotes the column vector of ones of the appropriate dimension. The states $\{1,\ldots,m\}$ are called \emph{phases} or transient states. Following the notation of Chapter~\ref{ch:ctmc}, we denote by $v_i$ the exit rate of state $i$; state $m+1$ is absorbing ($v_{m+1}=0$).
+
+The matrix $\mathbf{T}$ contains the rates between transient phases. Its off-diagonal elements are non-negative, its diagonal elements are strictly negative, and its row sums are non-positive. In addition, we require $\mathbf{T}$ to be invertible. In that case $\mathbf{T}$ is said to be a \emph{phase-type generator} (or PH-generator).
+
+Invertibility is not a decorative requirement. If $\mathbf{T}$ were singular, the subset $\{1,\ldots,m\}$ could contain a closed subclass from which the process never escapes to $m+1$. In that case there would be trajectories, with positive probability, that are never absorbed, and the states of that subclass would not really be transient. Requiring $\mathbf{T}$ to be invertible rules out precisely that possibility. From a spectral point of view, the sign conditions on the entries of $\mathbf{T}$, together with its invertibility, make $-\mathbf{T}$ a non-singular $M$-matrix. Every non-singular $M$-matrix has eigenvalues with strictly positive real part \cite{He}. Therefore all the eigenvalues of $\mathbf{T}$ have strictly negative real part, and
+\begin{equation}
+\label{eq:expT-lim}
+\lim_{t\to\infty}\exp(\mathbf{T}t)=\mathbf{0},
+\end{equation}
+where the matrix exponential is defined by the usual series
+\[
+\exp(\mathbf{A}):=\sum_{n=0}^{\infty}\frac{\mathbf{A}^{n}}{n!}.
+\]
+Consequently, the probability of remaining in the set of transient phases tends to zero as $t\to\infty$, whatever the initial distribution on $\{1,\ldots,m\}$. Absorption into $m+1$ occurs almost surely in finite time.
+
+Let $\boldsymbol{\alpha}=(\alpha_1,\ldots,\alpha_m)$ be a non-negative row vector with $\boldsymbol{\alpha}\mathbf{e}\leq 1$. The vector $(\boldsymbol{\alpha},\,1-\boldsymbol{\alpha}\mathbf{e})$ is the initial distribution of $\{I(t)\}$ on $\{1,\ldots,m,m+1\}$. If $1-\boldsymbol{\alpha}\mathbf{e}>0$, the process may already start in the absorbing state, in which case the absorption time is zero. In what follows, unless otherwise stated, we take $\boldsymbol{\alpha}\mathbf{e}=1$, so that the process always starts in a transient phase and $X$ is strictly positive.
+
+\begin{definition}
+\label{def:PH}
+Let $\{I(t),\ t\geq 0\}$ be the CTMC with generator~\eqref{eq:Q-PH}, initial distribution $(\boldsymbol{\alpha},\,1-\boldsymbol{\alpha}\mathbf{e})$ and $\mathbf{T}$ invertible. The random variable
+\[
+X:=\min\{t\geq 0:\ I(t)=m+1\}
+\]
+is called a \emph{phase-type} (or PH) random variable, and the pair $(\boldsymbol{\alpha},\mathbf{T})$ is called a \emph{phase-type representation} (PH-representation) of order $m$.
+\end{definition}
+
+By the preceding argument, $P\{X<+\infty\}=1$, and the distribution function of $X$ admits the compact matrix expression
+\begin{equation}
+\label{eq:F-PH}
+F(t)=P\{X\leq t\}=1-\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e},\qquad t\geq 0.
+\end{equation}
+Indeed, the vector $\boldsymbol{\alpha}\exp(\mathbf{T}t)$ contains the probabilities of still being in each transient phase at time $t$, so $\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e}$ is the probability of not having been absorbed. Thanks to~\eqref{eq:expT-lim}, $F(t)\to 1$ as $t\to\infty$, and $F$ is indeed a distribution function. Differentiating~\eqref{eq:F-PH} we obtain the density
+\begin{equation}
+\label{eq:f-PH}
+f(t)=\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{T}^{0},\qquad t\geq 0.
+\end{equation}
+The derivation uses that $\frac{d}{dt}\exp(\mathbf{T}t)=\exp(\mathbf{T}t)\mathbf{T}$; premultiplying by $\boldsymbol{\alpha}$ and postmultiplying by $-\mathbf{e}$ brings in $\mathbf{T}^{0}=-\mathbf{T}\mathbf{e}$. The non-negativity of $f$ follows from rewriting
+\[
+f(t)=e^{-ct}\,\boldsymbol{\alpha}\exp\bigl((c\mathbf{I}+\mathbf{T})t\bigr)\mathbf{T}^{0}
+\]
+with $c$ greater than or equal to the absolute value of every diagonal entry of $\mathbf{T}$. Then $c\mathbf{I}+\mathbf{T}$ and its exponential are non-negative matrices, and so is $\mathbf{T}^{0}$, because the row sums of $\mathbf{T}$ are non-positive.
+
+The moments can also be expressed in matrix form. If $X$ has representation $(\boldsymbol{\alpha},\mathbf{T})$, then
+\begin{equation}
+\label{eq:moments-PH}
+E[X^{k}]=k!\,\boldsymbol{\alpha}(-\mathbf{T})^{-k}\mathbf{e},\qquad k=1,2,\ldots.
+\end{equation}
+In particular,
+\[
+E[X]=\boldsymbol{\alpha}(-\mathbf{T})^{-1}\mathbf{e},
+\qquad
+E[X^{2}]=2\,\boldsymbol{\alpha}(-\mathbf{T})^{-2}\mathbf{e}.
+\]
+Clearly,
+\[
+E[X]=-\boldsymbol{\alpha}\mathbf{T}^{-1}\mathbf{e},
+\qquad
+E[X^{2}]=2\,\boldsymbol{\alpha}\mathbf{T}^{-2}\mathbf{e}.
+\]
+
+The existence of all the moments is a consequence of~\eqref{eq:expT-lim}. As the eigenvalues of $\mathbf{T}$ have negative real part, $\|\exp(\mathbf{T}t)\|$ decays exponentially, and the tails of $X$ are light enough for $E[X^{k}]<+\infty$ to hold for every $k$. The matrix $-\mathbf{T}^{-1}$ also has a probabilistic reading. Since
+\[
+\int_0^{+\infty}\exp(\mathbf{T}t)\,dt=-\mathbf{T}^{-1},
+\]
+and the entry $(i,j)$ of $\exp(\mathbf{T}t)$ is the probability of being in phase $j$ at time $t$, starting from $i$ and without having been absorbed, that entry of $-\mathbf{T}^{-1}$ is the mean time spent in phase $j$ before absorption, starting from phase $i$.
+
+\begin{example}[Particular cases]
+\label{ex:PH-classical}
+Several classical families are phase-type distributions.
+\begin{enumerate}
+\item \emph{Exponential} of rate $\lambda$. Representation of order $1$,
+\[
+\boldsymbol{\alpha}=1,\qquad \mathbf{T}=-\lambda,\qquad \mathbf{T}^{0}=\lambda.
+\]
+\item \emph{Erlang} of order $m$ and rate $\lambda$ (sum of $m$ i.i.d.\ exponentials of rate $\lambda$). The process starts in the first phase and goes through the $m$ phases in order,
+\[
+\boldsymbol{\alpha}=(1,0,\ldots,0),
+\qquad
+\mathbf{T}=
+\begin{pmatrix}
+-\lambda & \lambda & & \\
+ & -\lambda & \lambda & \\
+ & & \ddots & \ddots \\
+ & & & -\lambda
+\end{pmatrix}.
+\]
+\item \emph{Hypoexponential} (or generalised Erlang). Same as the previous one, but with rates $\lambda_1,\ldots,\lambda_m$ that are not necessarily identical.
+\item \emph{Hyperexponential} of order $m$. A mixture of $m$ exponentials.
+The process chooses phase $i$ with probability $\alpha_i$ and is absorbed from it at rate $\lambda_i$,
+\[
+\mathbf{T}=\mathrm{diag}(-\lambda_1,\ldots,-\lambda_m),
+\qquad
+\mathbf{T}^{0}=(\lambda_1,\ldots,\lambda_m)^{\mathsf{T}}.
+\]
+\item \emph{Coxian}. It generalises the Erlang distribution by allowing, in each phase, a positive probability of direct absorption in addition to the move to the next phase.
+\end{enumerate}
+\end{example}
+
+The versatility of the class is reflected in the following topological density result.
+
+\begin{theorem}[\cite{He}]
+\label{thm:PH-dense}
+The set of phase-type distributions is dense, in the topology of weak convergence, in the set of all probability distributions on $[0,+\infty)$.
+\end{theorem}
+
+In particular, generalised Erlang distributions are already dense. The theorem guarantees that, by increasing the order of the representation, any non-negative law can be approximated arbitrarily well by a PH distribution. The price is the growth in the number of parameters and, as we shall see in Section~\ref{sec:PH-repr}, the non-uniqueness of the representation.
+
+\subsection{Closure properties}
+\label{sec:PH-closure}
+
+One of the reasons why phase-type distributions are so useful is that the class is \emph{closed} under the operations that arise when lifetimes are combined. If $X_1$ and $X_2$ are independent and phase-type, so are $\min\{X_1,X_2\}$, $\max\{X_1,X_2\}$ and $X_1+X_2$, as well as finite mixtures. In reliability, the minimum models a series system (the system fails as soon as the first component fails), the maximum a parallel system (the system survives as long as at least one component remains), and the sum a succession of degradation or repair stages.
+
+The idea common to all these closure properties is constructive rather than algebraic. Given the absorbing CTMCs associated with $X_1$ and $X_2$, we build a new absorbing CTMC whose absorption time is precisely the desired operation. Since the absorption time of a finite CTMC with a phase-type generator is, by definition, a PH variable, closure is proved as soon as that auxiliary chain is written down explicitly.
+
+Before moving on to the general case, let us recall an elementary fact already used in Chapter~\ref{ch:ctmc}. If $X_1$ and $X_2$ are independent exponentials of rates $\lambda_1$ and $\lambda_2$, then $\min\{X_1,X_2\}$ is exponential of rate $\lambda_1+\lambda_2$, and $X_1+X_2$ is hypoexponential (Erlang if $\lambda_1=\lambda_2$). Both results are closure properties within the PH class of low order. What follows is their extension to arbitrary representations.
+
+Let $X_1$ and $X_2$ be independent, with representations $(\boldsymbol{\alpha},\mathbf{T})$ and $(\boldsymbol{\beta},\mathbf{S})$ of orders $m_1$ and $m_2$, and let $\{I_1(t)\}$ and $\{I_2(t)\}$ be the associated absorbing CTMCs.
+
+\subsubsection*{Minimum}
+
+For the minimum it is convenient to look at both chains at once. The joint process $(I_1(t),I_2(t))$ takes values in the product of the state spaces. While both chains are still in transient phases, the pair $(I_1(t),I_2(t))$ moves within $\{1,\ldots,m_1\}\times\{1,\ldots,m_2\}$. As soon as one of the two is absorbed, the minimum has been realised. It is therefore enough to declare absorbing the set of states in which at least one coordinate has been absorbed, and the hitting time of that set is $\min\{X_1,X_2\}$.
+
+The joint dynamics on the phases that are still transient are described with the Kronecker product. If $\mathbf{A}=(a_{ij})$ and $\mathbf{B}$ are matrices, $\mathbf{A}\otimes\mathbf{B}$ is the block matrix $(a_{ij}\mathbf{B})$. Intuitively, $\mathbf{T}\otimes\mathbf{I}$ makes the first coordinate evolve while keeping the second one fixed, and $\mathbf{I}\otimes\mathbf{S}$ does the opposite. As the two chains are independent, the rates add up. That sum is written compactly by means of the \emph{Kronecker sum}
+\[
+\mathbf{A}\oplus\mathbf{B}:=\mathbf{A}\otimes\mathbf{I}+\mathbf{I}\otimes\mathbf{B},
+\]
+so the joint generator on the transient phases is $\mathbf{T}\oplus\mathbf{S}$. The initial distribution on the product is $\boldsymbol{\alpha}\otimes\boldsymbol{\beta}$ (the probability of starting in $(i,j)$ is $\alpha_i\beta_j$).
+
+\begin{proposition}[\cite{He}]
+\label{prop:PH-min}
+The random variable $X=\min\{X_1,X_2\}$ is phase-type with representation
+\[
+\bigl(\boldsymbol{\alpha}\otimes\boldsymbol{\beta},\ \mathbf{T}\oplus\mathbf{S}\bigr).
+\]
+\end{proposition}
+
+When $X_1$ and $X_2$ are exponential, $m_1=m_2=1$ and the formula reduces to $\mathbf{T}\oplus\mathbf{S}=(-\lambda_1-\lambda_2)$, which is exactly the generator of the exponential minimum.
+
+\subsubsection*{Maximum}
+
+The maximum requires waiting until \emph{both} chains have been absorbed, so it is no longer enough to stop as soon as one of them finishes. Let $\mathbf{S}^{0}=-\mathbf{S}\mathbf{e}$ denote the vector of absorption rates associated with the second representation. The space of transient phases of the auxiliary process splits into three regions.
+\begin{itemize}
+\item Both chains are still active. The dynamics are the same as for the minimum, $\mathbf{T}\oplus\mathbf{S}$.
+\item The first one has been absorbed and the second one has not. Only $\{I_2(t)\}$ is still alive, with generator $\mathbf{S}$.
+\item The second one has been absorbed and the first one has not. Only $\{I_1(t)\}$ is still alive, with generator $\mathbf{T}$.
+\end{itemize}
+The absorbing state is the one in which both coordinates have been absorbed. The blocks connecting the first region with the other two are the absorption rates of each chain, $\mathbf{T}^{0}\otimes\mathbf{I}$ and $\mathbf{I}\otimes\mathbf{S}^{0}$. The process starts in the ``both active'' region, with distribution $\boldsymbol{\alpha}\otimes\boldsymbol{\beta}$.
+
+\begin{proposition}[\cite{He}]
+\label{prop:PH-max}
+The random variable $Y=\max\{X_1,X_2\}$ is phase-type, with generator
+\[
+\begin{pmatrix}
+\mathbf{T}\oplus\mathbf{S}
+& \mathbf{T}^{0}\otimes\mathbf{I}
+& \mathbf{I}\otimes\mathbf{S}^{0} \\
+\mathbf{0} & \mathbf{S} & \mathbf{0} \\
+\mathbf{0} & \mathbf{0} & \mathbf{T}
+\end{pmatrix}
+\]
+and initial distribution $(\boldsymbol{\alpha}\otimes\boldsymbol{\beta},\ \mathbf{0},\ \mathbf{0})$ on the three blocks of transient phases.
+\end{proposition}
+
+\subsubsection*{Sum}
+
+The sum does not run the two chains in parallel, but one after the other. First $\{I_1(t)\}$ is started. When it is absorbed, instead of stopping the clock, $\{I_2(t)\}$ is initialised according to $\boldsymbol{\beta}$ and the count goes on. The total time until the second absorption is $X_1+X_2$.
+
+In matrix terms, the auxiliary generator is block triangular. The upper diagonal block is $\mathbf{T}$ (first stage), the lower one is $\mathbf{S}$ (second stage), and the block connecting them, $\mathbf{T}^{0}\boldsymbol{\beta}$, contains the rates at which the first chain is absorbed from each of its phases and, in doing so, starts the second one in each possible initial phase. The initial distribution is $(\boldsymbol{\alpha},\mathbf{0})$: the process begins with the first stage.
+
+\begin{proposition}[\cite{He}]
+\label{prop:PH-sum}
+The sum $Z=X_1+X_2$ is phase-type with representation
+\[
+\bigl((\boldsymbol{\alpha},\mathbf{0}),\
+\begin{pmatrix}
+\mathbf{T} & \mathbf{T}^{0}\boldsymbol{\beta}\\
+\mathbf{0} & \mathbf{S}
+\end{pmatrix}
+\bigr).
+\]
+\end{proposition}
+
+If $X_1$ and $X_2$ are exponential, this construction recovers the hypoexponential (or Erlang) representation of Example~\ref{ex:PH-classical}.
+
+\begin{remark}
+In all three cases the order of the resulting representation grows. The minimum and the maximum live in a product of phases, of order $m_1 m_2$ (or somewhat larger for the maximum, because of the regions in which only one chain is still active). The sum concatenates the phases, with order $m_1+m_2$. This growth is the price of staying within the PH class when models are combined. The class is also closed under finite mixtures of distributions (choosing one of several PH representations at random and not letting them communicate afterwards), of which the hyperexponential of Example~\ref{ex:PH-classical} is the simplest case.
+\end{remark}
+
+\subsection{Phase-type representation}
+\label{sec:PH-repr}
+
+So far we have treated $(\boldsymbol{\alpha},\mathbf{T})$ as an object that \emph{defines} a distribution. In practice the relation is many-to-one. The same phase-type law admits infinitely many representations, of different orders and with very different structures of $\mathbf{T}$. This \emph{redundancy of representation} is the bridge between the algebraic theory of PH distributions and the practical problem of parameter fitting \cite{He,Buchholz}.
+
+Two representations $(\boldsymbol{\alpha},\mathbf{T})$ and $(\boldsymbol{\beta},\mathbf{S})$ are said to be \emph{equivalent} if they induce the same distribution function, that is, if
+\[
+\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e}=\boldsymbol{\beta}\exp(\mathbf{S}t)\,\mathbf{e}
+\qquad\text{for all }t\geq 0.
+\]
+They may have different orders.
+
+\begin{example}[Equivalent representations of an exponential]
+\label{ex:PH-equiv}
+The exponential of rate $1$ has survival function $P\{X>t\}=e^{-t}$. Since $P\{X>t\}=\boldsymbol{\alpha}\exp(\mathbf{T}t)\,\mathbf{e}$, it is enough to check that this quantity equals $e^{-t}$ in each of the following representations.
+\begin{align*}
+\boldsymbol{\alpha}^{(1)}&=(1,0),
+&
+\mathbf{T}^{(1)}&=
+\begin{pmatrix}
+-1 & 0\\
+1 & -5
+\end{pmatrix},
+\\
+\boldsymbol{\alpha}^{(2)}&=(0.2,\ 0.8),
+&
+\mathbf{T}^{(2)}&=
+\begin{pmatrix}
+-2 & 1\\
+2 & -3
+\end{pmatrix},
+\\
+\boldsymbol{\alpha}^{(3)}&=(0.5,\ 0.5),
+&
+\mathbf{T}^{(3)}&=
+\begin{pmatrix}
+-1 & 1\\
+0 & -2
+\end{pmatrix}.
+\end{align*}
+In the first case the process starts in phase $1$ and phase $2$ is unreachable. From phase $1$ the only possibility is absorption at rate $1$, so the absorption time is exponential of rate $1$.
+
+In the second one, $\mathbf{T}^{(2)}\mathbf{e}=-\mathbf{e}$. Iterating, $\mathbf{T}^{(2)n}\mathbf{e}=(-1)^{n}\mathbf{e}$, and therefore $\exp(\mathbf{T}^{(2)}t)\,\mathbf{e}=e^{-t}\mathbf{e}$. Multiplying by $\boldsymbol{\alpha}^{(2)}$ (which sums to one) we get $\boldsymbol{\alpha}^{(2)}\exp(\mathbf{T}^{(2)}t)\,\mathbf{e}=e^{-t}$.
+
+In the third one, $\boldsymbol{\alpha}^{(3)}\mathbf{T}^{(3)}=-\boldsymbol{\alpha}^{(3)}$. Then $\boldsymbol{\alpha}^{(3)}$ is a left eigenvector with eigenvalue $-1$, so $\boldsymbol{\alpha}^{(3)}\exp(\mathbf{T}^{(3)}t)=e^{-t}\boldsymbol{\alpha}^{(3)}$ and, again, $\boldsymbol{\alpha}^{(3)}\exp(\mathbf{T}^{(3)}t)\,\mathbf{e}=e^{-t}$.
+
+The three representations give the same survival function $e^{-t}$ and, therefore, the same law.
+\end{example}
+
+There are systematic constructions of equivalent representations. If $(\boldsymbol{\alpha},\mathbf{T})$ is a PH-representation and $\mathbf{S}$ is another PH-generator, then
+\[
+\bigl((\boldsymbol{\alpha},\mathbf{0}),\ \mathrm{diag}(\mathbf{T},\mathbf{S})\bigr)
+\]
+is equivalent to $(\boldsymbol{\alpha},\mathbf{T})$. Similarly, replicating the block $(\boldsymbol{\alpha},\mathbf{T})$ $n$ times along the diagonal, with initial weights that sum to one, produces an equivalent representation of higher order \cite{He}. Therefore every phase-type distribution has infinitely many representations, and even infinitely many irreducible ones.
+
+From an algebraic point of view, \cite{Buchholz} describes two mechanisms that produce equivalent representations.
+
+The first one is a change of basis between phases of the same order. If $\mathbf{B}$ is invertible and $\mathbf{B}\mathbf{e}=\mathbf{e}$ (so that probability sums are preserved), then
+\[
+(\boldsymbol{\alpha}\mathbf{B},\ \mathbf{B}^{-1}\mathbf{T}\mathbf{B})
+\]
+induces the same distribution as $(\boldsymbol{\alpha},\mathbf{T})$, provided that the result is still a valid PH-representation (non-negative off-diagonal rates). It is the analogue of a similarity transformation that does not alter the law of the absorption time.
+
+The second mechanism makes it possible to move between representations of \emph{different orders}. Suppose that a representation $(\boldsymbol{\alpha},\mathbf{T})$ has $m$ phases and another one $(\boldsymbol{\beta},\mathbf{S})$ has $n<m$. The idea is to partition the $m$ phases into $n$ disjoint groups and to treat each group as a single state of the smaller chain. Thus two different phases of the large representation may correspond to the same phase of the small one if, as far as the absorption time is concerned, they behave indistinguishably.
+
+That relation is encoded in a rectangular matrix $\mathbf{V}$ of size $m\times n$, called the aggregation matrix. The entry $v_{ij}$ indicates how much mass of phase $i$ of the large chain is assigned to phase $j$ of the small chain. We require $\mathbf{V}\mathbf{e}=\mathbf{e}$ (each row sums to one, so that every large phase is fully distributed) and
+\[
+\mathbf{T}\mathbf{V}=\mathbf{V}\mathbf{S},
+\qquad
+\boldsymbol{\alpha}\mathbf{V}=\boldsymbol{\beta}.
+\]
+The first identity means that evolving according to $\mathbf{T}$ and then grouping the phases with $\mathbf{V}$ gives the same result as grouping first and evolving according to $\mathbf{S}$. The second one says that the initial distribution is transformed in the same way. Under these conditions, both representations induce the same law of $X$ \cite{Buchholz}.
+
+In the opposite direction, adding phases that do not alter the absorption time (such as the unreachable phase $2$ of Example~\ref{ex:PH-equiv}) produces equivalent representations of higher order.
+
+Non-uniqueness has quantitative consequences. A representation of order $m$ has, in principle, $m^2+m$ entries $(\boldsymbol{\alpha},\mathbf{T})$, but the distribution that it defines is determined by far fewer effective degrees of freedom. Increasing $m$ improves the approximation capability (Theorem~\ref{thm:PH-dense}), but introduces more redundancy and makes numerical fitting harder.
+
+A precise lower bound on the required order is given by the coefficient of variation. Recall that, for a random variable $X$ with finite non-zero mean and finite variance,
+\[
+\mathrm{cv}(X):=\frac{\sqrt{\mathrm{Var}(X)}}{E[X]}.
+\]
+
+\begin{theorem}[Aldous--Shepp, \cite{He}]
+\label{thm:aldous-shepp}
+The coefficient of variation of a phase-type random variable with a representation of order $m$ is at least $1/\sqrt{m}$. The bound is attained only by the Erlang distribution of order $m$.
+\end{theorem}
+
+Thus, approximating an almost deterministic law (small $\mathrm{cv}$) requires a high order. At the other extreme, the coefficient of variation can be arbitrarily large already with order $2$ (sufficiently unbalanced hyperexponential mixtures).
+
+\emph{Acyclic} representations (APH), those in which $\mathbf{T}$ can be reordered into triangular form, are the most tractable subclass. In them each phase is visited at most once before absorption, and there are canonical forms (Cox, Cumani) with a reduced number of free parameters \cite{Buchholz}. Theorem~\ref{thm:aldous-shepp} and the existence of acyclic canonical forms are the natural starting point for the fitting algorithms that we discuss next.
+
+\subsection{Parameter fitting and input modelling}
+\label{sec:PH-fitting}
+
+In practice, the distribution that we want to model is not given in closed form, but through a sample of observations of the time to absorption,
+\[
+\mathcal{T}=(t_1,\ldots,t_N)
+\]
+(times between failures, repair durations, interarrival times). The problem of \emph{input modelling} consists in building a representation $(\boldsymbol{\alpha},\mathbf{T})$ whose law is close to that of the data \cite{Buchholz}.
+
+The redundancy discussed in Section~\ref{sec:PH-repr} turns this into a non-linear optimisation problem of considerable difficulty. The parameter space $\Omega$ of the representations of order $m$ has dimension of the order of $m^2$, but the map
+\[
+(\boldsymbol{\alpha},\mathbf{T})\mapsto F_{(\boldsymbol{\alpha},\mathbf{T})}
+\]
+identifies many different representations with the same distribution. The typical objective function (likelihood, distance between moments, distance between densities) is non-convex, has multiple local maxima and is sensitive to initialisation. Moreover, the order $m$ is a hyperparameter. A larger $m$ usually improves the likelihood, but increases redundancy (overfitting) and the computational cost \cite{Buchholz}.
+
+\subsubsection*{Trace-based fitting and maximum likelihood}
+
+The most direct approach is \emph{trace-based fitting}. The observations $t_1,\ldots,t_N$ are assumed to be i.i.d.\ with density $f(\,\cdot\mid\Theta)$, where $\Theta=(\boldsymbol{\alpha},\mathbf{T})$ gathers the free parameters of the representation. The likelihood function is
+\begin{equation}
+\label{eq:lik-PH}
+L(\Theta\mid\mathcal{T})=\prod_{k=1}^{N}f(t_k\mid\Theta)
+=\prod_{k=1}^{N}\boldsymbol{\alpha}\exp(\mathbf{T}t_k)\,\mathbf{T}^{0},
+\end{equation}
+and the maximum likelihood problem consists in finding
+\begin{equation}
+\label{eq:MLE-PH}
+\Theta^{*}=\arg\max_{\Theta\in\Omega}L(\Theta\mid\mathcal{T}).
+\end{equation}
+In practice one maximises the logarithm $\log L=\sum_{k}\log f(t_k\mid\Theta)$, which is numerically more stable.
+
+The difficulty is that~\eqref{eq:lik-PH} only observes the absorption times. The trajectories of the underlying chain (initial phase, visited phases, sojourn times in each phase, jumps between phases) are latent data. The complete likelihood, which does factorise in a tractable way, is not directly accessible.
+
+\subsubsection*{The expectation--maximisation (EM) algorithm}
+
+To understand the EM algorithm (\emph{Expectation--Maximisation}), it helps to imagine an ideal scenario first. If, in addition to each absorption time $t_k$, we could observe the complete trajectory of the underlying chain (in which phase it starts, how long it spends in each one and where it jumps), fitting would be simple. Aggregating over the $N$ replicas, three families of counts are enough \cite{Buchholz}.
+\begin{itemize}
+\item $B_i$: number of times that the process starts in phase $i$.
+\item $Z_i$: total time spent in phase $i$.
+\item $N_{ij}$: number of jumps from phase $i$ to phase $j$ (including $j=m+1$, absorption).
+\end{itemize}
+Each $t_k$ is, in fact, an incomplete observation of the underlying Markov process: we only know the moment of absorption, not the sequence of phases visited nor the sojourn times in each of them. If we denote by $z$ the complete trajectory (phases and sojourn times) over the $N$ replicas, the density of that complete observation, which is the likelihood to be maximised if the latent data were known, can be written as
+\begin{equation}
+\label{eq:lik-complete-PH}
+L((\boldsymbol{\alpha},\mathbf{T})\mid\mathcal{T})
+=
+\prod_{i=1}^{m}\alpha_i^{B_i}
+\prod_{i=1}^{m}e^{Z_i t_{ii}}
+\prod_{i=1}^{m}\prod_{\substack{j=1\\j\neq i}}^{m+1}t_{ij}^{N_{ij}},
+\end{equation}
+where, by notation, $t_{i,m+1}:=(\mathbf{T}^{0})_i$ is the absorption rate from phase $i$ \cite{Buchholz}.
+
+With these data, the maximum likelihood estimators have an explicit and very natural form. The proportion of starts in $i$ estimates $\alpha_i$; the ratio ``jumps from $i$ to $j$ over time spent in $i$'' estimates the rate $t_{ij}$, exactly as a rate of a CTMC is estimated by the number of jumps observed per unit of time:
+\begin{equation}
+\label{eq:M-step-explicit}
+\hat\alpha_i=\frac{B_i}{N},
+\qquad
+\hat t_{ij}=\frac{N_{ij}}{Z_i}\ (i\neq j),
+\qquad
+\hat t_{i,m+1}=\frac{N_{i,m+1}}{Z_i},
+\end{equation}
+with $\hat t_{ii}=-(\hat t_{i,m+1}+\sum_{j\neq i}\hat t_{ij})$, so that the diagonal of $\mathbf{T}$ keeps being, in absolute value, the exit rate.
+
+The problem is that these counts are not observed. We only know the $t_k$. The EM algorithm turns that difficulty into an iterative procedure built on two ideas \cite{He,Buchholz}.
+\begin{enumerate}
+\item If we had a provisional estimate of $(\boldsymbol{\alpha},\mathbf{T})$, we could ask, for each observation $t_k$, which hidden trajectories are plausible. On average, how many times do we start in $i$? How much time do we spend in each phase? How many jumps from $i$ to $j$ do we expect? That is the \textbf{E step}: computing the conditional expectations $E[B_i\mid\mathcal{T}]$, $E[Z_i\mid\mathcal{T}]$ and $E[N_{ij}\mid\mathcal{T}]$ under the current parameters.
+To this end we introduce the \emph{forward} vector, the \emph{backward} vector and the flow matrix
+\begin{equation}
+\label{eq:fbF-PH}
+\mathbf{f}(t)=\boldsymbol{\alpha}\exp(\mathbf{T}t),
+\qquad
+\mathbf{b}(t)=\exp(\mathbf{T}t)\,\mathbf{T}^{0},
+\qquad
+\mathbf{F}(t)=\int_0^{t}\mathbf{f}(t-u)^{\mathsf{T}}\mathbf{b}(u)^{\mathsf{T}}\,du.
+\end{equation}
+With the current estimate $(\boldsymbol{\alpha},\mathbf{T})$, the conditional expectations are
+\begin{equation}
+\label{eq:E-step-PH}
+\begin{aligned}
+E[B_i\mid\mathcal{T}]
+&=\frac{1}{N}\sum_{k=1}^{N}\frac{\alpha_i\,b_i(t_k)}{\boldsymbol{\alpha}\mathbf{b}(t_k)},
+\\
+E[Z_i\mid\mathcal{T}]
+&=\frac{1}{N}\sum_{k=1}^{N}\frac{F_{ii}(t_k)}{\boldsymbol{\alpha}\mathbf{b}(t_k)},
+\\
+E[N_{ij}\mid\mathcal{T}]
+&=\frac{1}{N}\sum_{k=1}^{N}\frac{t_{ij}\,F_{ij}(t_k)}{\boldsymbol{\alpha}\mathbf{b}(t_k)}
+\qquad(i\neq j,\ j\leq m),
+\\
+E[N_{i,m+1}\mid\mathcal{T}]
+&=\frac{1}{N}\sum_{k=1}^{N}\frac{(\mathbf{T}^{0})_i\,f_i(t_k)}{\boldsymbol{\alpha}\mathbf{b}(t_k)}.
+\end{aligned}
+\end{equation}
+Their numerically stable evaluation is usually carried out by uniformisation \cite{Buchholz}.
+\item Once the unknown counts have been replaced by those expectations, $(\boldsymbol{\alpha},\mathbf{T})$ is updated as if the complete data were the averages from the E step. That is the \textbf{M step}:
+\begin{equation}
+\label{eq:M-step-EM}
+\begin{aligned}
+\hat\alpha_i&=E[B_i\mid\mathcal{T}],
+\\
+\hat t_{ij}&=\frac{E[N_{ij}\mid\mathcal{T}]}{E[Z_i\mid\mathcal{T}]}\qquad(i\neq j),
+\\
+\hat t_{i,m+1}&=\frac{E[N_{i,m+1}\mid\mathcal{T}]}{E[Z_i\mid\mathcal{T}]},
+\\
+\hat t_{ii}&=-\Bigl(\hat t_{i,m+1}+\sum_{j\neq i}\hat t_{ij}\Bigr).
+\end{aligned}
+\end{equation}
+\end{enumerate}
+The procedure is then iterated. Each cycle produces a new representation, which in turn refines the expectations of the following step. The observed likelihood~\eqref{eq:lik-PH} does not decrease from one iteration to the next, so the algorithm monotonically ``improves'' the quality of the fit, although only up to a local maximum or a saddle point \cite{Buchholz}.
+
+In practice, the specific scheme of the algorithm is the following.
+\begin{enumerate}
+\item \textbf{Initialisation.} Choose an initial representation $(\boldsymbol{\alpha}^{(0)},\mathbf{T}^{(0)})$ of a prescribed order $m$.
+\item \textbf{E step.} With the current parameters $(\boldsymbol{\alpha}^{(r)},\mathbf{T}^{(r)})$, evaluate the conditional expectations of $B_i$, $Z_i$ and $N_{ij}$ by means of~\eqref{eq:E-step-PH}.
+\item \textbf{M step.} Update $(\boldsymbol{\alpha},\mathbf{T})$ by means of~\eqref{eq:M-step-EM}, obtaining $(\boldsymbol{\alpha}^{(r+1)},\mathbf{T}^{(r+1)})$.
+\item Repeat until the likelihood stabilises.
+\end{enumerate}
+
+The choice of the initial representation is critical, precisely because the EM algorithm only guarantees a local optimum. A useful practical property is that the zero entries of $\boldsymbol{\alpha}^{(0)}$ or $\mathbf{T}^{(0)}$ are preserved throughout the iterations. This makes it possible to restrict the fit to subclasses (Coxian, acyclic, hyperexponential) by setting the forbidden rates to zero from the start.
+
+\begin{remark}
+The redundancy of representation and the local character of the EM algorithm are closely linked. Different equivalent representations of the same law may behave very differently as starting points of the algorithm. For this reason, in practice one usually combines canonical forms of low order (where redundancy is smaller) with initialisations informed by sample moments, and reserves the general high-order EM algorithm for later refinements \cite{Buchholz}.
+\end{remark}
+
+There are variants of the fitting based on moments (matching the first theoretical moments to the sample ones, or minimising a least-squares distance between them) and on densities (fitting the PH density to a histogram or to a kernel estimator). To a greater or lesser degree, all of them face the same non-linearity induced by redundancy. Trace-based EM is, nevertheless, the reference method when a complete sample of times between events is available \cite{Buchholz}.
+
+Phase-type distributions give us a flexible model for independent non-negative quantities. When successive intervals are correlated, the framework has to be extended. That is the motivation for Markovian arrival processes.
+
+%======================================================================
+\section{Markovian arrival processes}
+\label{sec:MAP}
+%======================================================================
+
+\subsection{Introduction}
+\label{sec:MAP-intro}
+
+Phase-type distributions describe \emph{one} lifetime: the life of a component, the duration of a repair, an interval between events. In many systems, however, what matters is the \emph{succession} of those events over time. The intervals between packets in a network, between requests to a server or between failures of a complex piece of equipment are rarely independent: there are bursts, periods of high and low intensity, and dependence between one interval and the next \cite{Buchholz}.
+
+A PH distribution (or, more generally, a renewal process) is not enough to capture this. In a renewal process the intervals are i.i.d.: the marginal law may be flexible, but the past does not influence the future. We need a model in which the arrival intensity changes with a hidden internal state, so that ``where we are now'' conditions what happens next. The notions of counting process and renewal process used in this section are collected in Appendix~\ref{app:counting}.
+
+That is precisely the idea of the MAP, and it is built by reusing the language of the CTMCs of Chapter~\ref{ch:ctmc}. We start from a finite irreducible Markov chain $\{I(t)\}$, without absorbing states, which represents the ``mode'' of the system (for example, heavy or light traffic). On top of that chain we place a counter $N(t)$ that records how many arrivals have occurred up to $t$. As $\{I(t)\}$ evolves, one of two things can happen:
+\begin{itemize}
+\item no arrival is generated;
+\item an arrival is generated: $N(t)$ increases by one.
+\end{itemize}
+The rates of the first type are gathered in a matrix $\mathbf{D}_0$; those of the second type, in a matrix $\mathbf{D}_1$. The generator of the phase chain, if we forget about the counter, is simply the sum
+\begin{equation}
+\label{eq:D-MAP}
+\mathbf{D}=\mathbf{D}_0+\mathbf{D}_1.
+\end{equation}
+In contrast with PH distributions, there is no absorption here: $\{I(t)\}$ evolves indefinitely, and each jump of the counter is governed by $\mathbf{D}_1$, which increases $N(t)$ \cite{He}.
+
+The connection with PH distributions is natural. Between two consecutive arrivals the dynamics are governed by $\mathbf{D}_0$, which acts as a phase-type generator. Therefore the interarrival time, conditional on the phase just after an arrival, is a PH variable. If, in addition, $\mathbf{D}_1$ has the form $\mathbf{T}^{0}\boldsymbol{\alpha}$, each arrival restarts the chain according to $\boldsymbol{\alpha}$ and the intervals become i.i.d.: we recover a phase-type renewal process. The MAP is thus a strict extension of that framework, capable of inducing correlation between successive intervals \cite{Buchholz}.
+
+It is this capability that motivates its use in input modelling. When empirical traces show autocorrelation, fitting a PH distribution to the marginal is not enough: we need a MAP (or an extension of it) that reproduces both the one-dimensional law and the serial dependence.
+
+We now give the formal definition, following \cite{He}.
+
+\begin{definition}
+\label{def:MAP}
+Let $\mathbf{D}_0$ and $\mathbf{D}_1$ be square matrices of order $m$ such that
+\begin{enumerate}
+\item the off-diagonal elements of $\mathbf{D}_0$ are non-negative, and its diagonal elements are strictly negative;
+\item $\mathbf{D}_1$ is non-negative;
+\item $\mathbf{D}=\mathbf{D}_0+\mathbf{D}_1$ is the generator of an irreducible CTMC on $\{1,\ldots,m\}$.
+\end{enumerate}
+The process $\{(N(t),I(t)),\ t\geq 0\}$ with state space $\{0,1,2,\ldots\}\times\{1,\ldots,m\}$ and block generator
+\begin{equation}
+\label{eq:Q-MAP}
+\mathbf{Q}
+=
+\begin{pmatrix}
+\mathbf{D}_0 & \mathbf{D}_1 & \mathbf{0} & \mathbf{0} & \cdots\\
+\mathbf{0} & \mathbf{D}_0 & \mathbf{D}_1 & \mathbf{0} & \cdots\\
+\mathbf{0} & \mathbf{0} & \mathbf{D}_0 & \mathbf{D}_1 & \cdots\\
+\vdots & \vdots & \vdots & \vdots & \ddots
+\end{pmatrix}
+\end{equation}
+is called a \emph{Markovian arrival process} of order $m$ with representation $(\mathbf{D}_0,\mathbf{D}_1)$. The coordinate $N(t)$ counts the number of arrivals in $[0,t]$, and $I(t)$ records the phase of the underlying chain.
+\end{definition}
+
+The matrix~\eqref{eq:Q-MAP} can be read directly. State $(n,i)$ means ``there have been $n$ arrivals and we are in phase $i$''. From there:
+\begin{itemize}
+\item the rates in $\mathbf{D}_0$ take us to $(n,j)$: the phase changes, the counter does not;
+\item the rates in $\mathbf{D}_1$ take us to $(n+1,j)$: an arrival is recorded.
+\end{itemize}
+The sojourn time in $(n,i)$ is exponential of rate $-(\mathbf{D}_0)_{ii}$, as in any CTMC.
+
+In the stationary regime, the phase chain has a unique distribution $\boldsymbol{\theta}$ (by irreducibility),
+\[
+\boldsymbol{\theta}\mathbf{D}=\mathbf{0},\qquad \boldsymbol{\theta}\mathbf{e}=1,
+\]
+and the mean arrival rate is
+\begin{equation}
+\label{eq:lambda-MAP}
+\lambda:=\boldsymbol{\theta}\mathbf{D}_1\mathbf{e}.
+\end{equation}
+Component $i$ of $\mathbf{D}_1\mathbf{e}$ is the arrival rate when the chain is in phase $i$. Since $\theta_i$ is the proportion of time in that phase, $\lambda$ is the weighted average $\sum_i\theta_i(\mathbf{D}_1\mathbf{e})_i$.
+
+\subsection{Examples}
+\label{sec:MAP-examples}
+
+The MAP class contains many of the classical arrival processes as particular cases. The Poisson process and the renewal processes that appear in the following examples are defined in Appendix~\ref{app:counting}.
+
+\begin{example}[Poisson process]
+A Poisson process of rate $\lambda$ is a MAP of order $1$ with
+\[
+\mathbf{D}_0=(-\lambda),\qquad \mathbf{D}_1=(\lambda).
+\]
+The underlying chain has a single state, and each exit from that state is an arrival.
+\end{example}
+
+\begin{example}[Erlang renewal process]
+Let $\lambda_1,\ldots,\lambda_m>0$. The MAP with
+\[
+\mathbf{D}_0
+=
+\begin{pmatrix}
+-\lambda_1 & \lambda_1 & & \\
+ & -\lambda_2 & \lambda_2 & \\
+ & & \ddots & \ddots \\
+ & & & -\lambda_m
+\end{pmatrix},
+\qquad
+\mathbf{D}_1
+=
+\begin{pmatrix}
+0 & & & \\
+ & \ddots & & \\
+ & & 0 & \\
+\lambda_m & 0 & \cdots & 0
+\end{pmatrix}
+\]
+describes a renewal process whose intervals are hypoexponential (Erlang, if all the rates are equal). The process goes through the $m$ phases without generating arrivals and, on leaving the last one, produces an arrival and returns to the first phase.
+\end{example}
+
+\begin{example}[Interrupted Poisson process]
+\label{ex:IPP}
+An interrupted Poisson process (IPP) alternates between an ``on'' state, in which arrivals occur at rate $\lambda$, and an ``off'' state, without arrivals. With switching rates $\gamma$ (on$\to$off) and $\omega$ (off$\to$on),
+\[
+\mathbf{D}_0
+=
+\begin{pmatrix}
+-(\lambda+\gamma) & \gamma\\
+\omega & -\omega
+\end{pmatrix},
+\qquad
+\mathbf{D}_1
+=
+\begin{pmatrix}
+\lambda & 0\\
+0 & 0
+\end{pmatrix}.
+\]
+It is a particular case of a \emph{Markov-modulated Poisson process} (MMPP), characterised by the fact that $\mathbf{D}_1$ is diagonal. Arrivals do not change the phase. Only the background process, governed by $\mathbf{D}_0+\mathbf{D}_1$, switches between regimes of different intensity \cite{Buchholz}. IPPs are frequently used to model packetised voice traffic and, in reliability, bursts of failures separated by calm periods.
+\end{example}
+
+\begin{example}[From PH to MAP]
+\label{ex:PH-MAP}
+Given a PH representation $(\boldsymbol{\alpha},\mathbf{T})$ with $\mathbf{T}^{0}=-\mathbf{T}\mathbf{e}$, the pair
+\[
+\mathbf{D}_0=\mathbf{T},
+\qquad
+\mathbf{D}_1=\mathbf{T}^{0}\boldsymbol{\alpha}
+\]
+defines a MAP whose interarrival times are i.i.d.\ with law PH $(\boldsymbol{\alpha},\mathbf{T})$. Each absorption is interpreted as an arrival, and the process restarts immediately according to $\boldsymbol{\alpha}$. This construction shows that the MAP class contains all phase-type renewal processes \cite{Buchholz}, of which this is the general form.
+\end{example}
+
+\begin{example}[MAP with positive correlation]
+Consider a MAP with three phases in which one of them generates arrivals at a high rate and another one at a low rate, with positive probability of remaining in the same regime after an arrival. Short intervals then tend to be followed by short intervals, and similarly for long ones, which translates into positive autocorrelation coefficients \cite{Buchholz}. The versatility of the MAP lies precisely in the freedom to design $\mathbf{D}_0$ and $\mathbf{D}_1$ so that they reproduce the sign and strength of the dependence observed in the data.
+\end{example}
+
+\subsection{Performance measures}
+\label{sec:MAP-measures}
+
+With a MAP in hand, there are three natural questions: how many arrivals do we expect up to time $t$? How much does that number vary? How are arrivals spaced, and to what extent are they correlated? We answer them in that order.
+
+\subsubsection*{The counting process}
+
+Fix the representation $(\mathbf{D}_0,\mathbf{D}_1)$ and an initial distribution $\boldsymbol{\alpha}$ for $I(0)$. The joint information on the counter and the phase is contained in
+\[
+p_{ij}(n,t):=P\{N(t)=n,\ I(t)=j\mid N(0)=0,\ I(0)=i\}.
+\]
+Gathered in matrices $\mathbf{P}(n,t)=(p_{ij}(n,t))$, these probabilities satisfy the forward Kolmogorov equations associated with~\eqref{eq:Q-MAP}. The intuition is that of the last movement, already seen in Chapter~\ref{ch:ctmc}: to be in $(n,j)$ at time $t+h$, either we were already in $(n,j)$ and did not leave, or we came from $(n,\,\cdot\,)$ without generating an arrival, or we came from $(n-1,\,\cdot\,)$ generating one. In matrix form \cite{He},
+\begin{equation}
+\label{eq:MAP-forward}
+\begin{aligned}
+\frac{d}{dt}\mathbf{P}(0,t)&=\mathbf{P}(0,t)\mathbf{D}_0,\\
+\frac{d}{dt}\mathbf{P}(n,t)&=\mathbf{P}(n,t)\mathbf{D}_0+\mathbf{P}(n-1,t)\mathbf{D}_1,
+\qquad n\geq 1,
+\end{aligned}
+\end{equation}
+with $\mathbf{P}(0,0)=\mathbf{I}$ and $\mathbf{P}(n,0)=\mathbf{0}$ for $n\geq 1$.
+
+The system is infinite in $n$. To make it compact we use a generating function. Recall that, if $N$ is a non-negative integer variable with $p_n=P\{N=n\}$, its probability generating function is $G(z)=\sum_{n\geq 0}z^{n}p_n$, and the mean is obtained by differentiating at $z=1$. Here we do the same, matrix by matrix:
+\[
+\mathbf{P}^{*}(z,t):=\sum_{n=0}^{\infty}z^{n}\mathbf{P}(n,t).
+\]
+Multiplying~\eqref{eq:MAP-forward} by $z^{n}$ and summing, the two equations merge into
+\[
+\frac{d}{dt}\mathbf{P}^{*}(z,t)=\mathbf{P}^{*}(z,t)\,(\mathbf{D}_0+z\mathbf{D}_1),
+\]
+with $\mathbf{P}^{*}(z,0)=\mathbf{I}$. The solution is the matrix exponential
+\begin{equation}
+\label{eq:MAP-PGF}
+\mathbf{P}^{*}(z,t)=\exp\bigl((\mathbf{D}_0+z\mathbf{D}_1)t\bigr).
+\end{equation}
+The scalar generating function of $N(t)$, given the initial phase distribution $\boldsymbol{\alpha}$, is obtained by summing over the final phases: $\boldsymbol{\alpha}\mathbf{P}^{*}(z,t)\mathbf{e}$.
+
+Differentiating~\eqref{eq:MAP-PGF} with respect to $z$ and evaluating at $z=1$ we obtain $E[N(t)]$. If $\mathbf{D}$ is irreducible, the matrix $\mathbf{D}-\mathbf{e}\boldsymbol{\theta}$ is invertible, and with $\lambda=\boldsymbol{\theta}\mathbf{D}_1\mathbf{e}$ we arrive at \cite{He}
+\begin{equation}
+\label{eq:MAP-mean}
+E_{\boldsymbol{\alpha}}[N(t)]
+=\lambda t+\boldsymbol{\alpha}\bigl(\exp(\mathbf{D}t)-\mathbf{I}\bigr)(\mathbf{D}-\mathbf{e}\boldsymbol{\theta})^{-1}\mathbf{D}_1\mathbf{e}.
+\end{equation}
+The first term is the linear growth at rate $\lambda$; the second one is a transient correction that depends on the initial phase and fades relative to the linear term as $t\to\infty$. In the stationary regime ($\boldsymbol{\alpha}=\boldsymbol{\theta}$) that correction vanishes and $E[N(t)]=\lambda t$. Moreover, since the phase chain is ergodic, the law of large numbers for additive functionals gives
+\[
+\lim_{t\to\infty}\frac{N(t)}{t}=\lambda
+\quad\text{almost surely}.
+\]
+Thus $\lambda$ is indeed the asymptotic mean number of arrivals per unit of time.
+
+The variance has an analogous formula, also obtained by differentiating the generating function twice \cite{He}:
+\begin{equation}
+\label{eq:MAP-var}
+\begin{aligned}
+\mathrm{Var}(N(t))
+&=(\lambda-2\lambda^{2}-2\boldsymbol{\theta}\mathbf{D}_1(\mathbf{D}-\mathbf{e}\boldsymbol{\theta})^{-1}\mathbf{D}_1\mathbf{e})\,t\\
+&\quad+2\boldsymbol{\theta}\mathbf{D}_1(\mathbf{D}-\mathbf{e}\boldsymbol{\theta})^{-1}
+\bigl(\exp(\mathbf{D}t)-\mathbf{I}\bigr)
+(\mathbf{D}-\mathbf{e}\boldsymbol{\theta})^{-1}\mathbf{D}_1\mathbf{e}.
+\end{aligned}
+\end{equation}
+The ratio $\mathrm{Var}(N(t))/E[N(t)]$ is called the index of dispersion: it equals $1$ for the Poisson process, and larger (smaller) values indicate over-dispersion (under-dispersion) with respect to that reference case.
+
+\subsubsection*{Interarrival times}
+
+We now move from counting events to looking at the time between them. Let $X$ be the interval between two consecutive arrivals in the stationary regime, and let $\boldsymbol{\pi}_{s}$ be the distribution of the phase immediately after an arrival. Between arrivals only the rates in $\mathbf{D}_0$ act: no arrival is recorded until a jump of $\mathbf{D}_1$ occurs. Therefore $X$ is phase-type with representation $(\boldsymbol{\pi}_{s},\mathbf{D}_0)$, and its moments are computed with~\eqref{eq:moments-PH}.
+
+What the MAP adds is the dependence between successive intervals. If $X_1,X_2,\ldots$ denote consecutive intervals, the \emph{autocorrelation coefficient} of lag $k$,
+\begin{equation}
+\label{eq:MAP-rho}
+\rho_k
+=
+\frac{E[X_1 X_{1+k}]-(E[X])^{2}}{\mathrm{Var}(X)},
+\end{equation}
+measures to what extent the $k$-th next interval resembles the first one. We have $\rho_k\in[-1,1]$, $\rho_k=0$ if there is no correlation, and $\rho_k\to 0$ as $k\to\infty$. These coefficients (and, more generally, joint moments $E[X_1^{a}X_2^{b}]$) are expressed in terms of $\mathbf{D}_0$, of the embedded jump matrix $\mathbf{P}_{s}=(-\mathbf{D}_0)^{-1}\mathbf{D}_1$ and of $\boldsymbol{\pi}_{s}$ \cite{Buchholz}.
+
+\begin{remark}
+In input modelling, fitting a MAP consists in reproducing both the marginal distribution of the intervals and a collection of $\rho_k$ (or of joint moments). The problem is harder than PH fitting: the representation $(\mathbf{D}_0,\mathbf{D}_1)$ of order $m$ has of the order of $2m^{2}$ parameters, but the process is characterised by far fewer effective degrees of freedom, once again because of the redundancy of representation \cite{Buchholz}.
+\end{remark}
+
+\subsection{Extensions: BMAP and MMAP}
+\label{sec:BMAP-MMAP}
+
+Two extensions arise naturally when events are not single or not all of the same type.
+
+\subsubsection*{Batch Markovian arrival processes (BMAP)}
+
+A \emph{batch Markovian arrival process} (BMAP) allows each event to increase the counter by $k\geq 1$ units. It is described by a family of matrices $(\mathbf{D}_0,\mathbf{D}_1,\ldots,\mathbf{D}_K)$, where $\mathbf{D}_k$ ($k\geq 1$) contains the rates of the transitions that generate a batch of size $k$, and
+\[
+\mathbf{D}=\sum_{k=0}^{K}\mathbf{D}_k
+\]
+is the generator of the irreducible underlying chain \cite{He}.
+The generator of the process $\{(N(t),I(t))\}$ generalises~\eqref{eq:Q-MAP}.
+The block superdiagonal $\mathbf{D}_1$ is replaced by bands $\mathbf{D}_k$ at distance $k$.
+
+Every MAP is a BMAP with $K=1$. Conversely, a BMAP can be seen as a MAP on an enlarged space if batches are broken down into marked single arrivals, but the batch representation is more compact when the batch size is an intrinsic attribute of the phenomenon (messages of variable length, multiple failures, group arrivals at a workshop).
+
+Performance measures extend in an analogous way. The matrix generating function becomes
+\[
+\mathbf{P}^{*}(z,t)=\exp\Bigl(t\sum_{k=0}^{K}z^{k}\mathbf{D}_k\Bigr),
+\]
+and the mean rate of units per unit of time is $\lambda=\boldsymbol{\theta}\bigl(\sum_{k\geq 1}k\mathbf{D}_k\bigr)\mathbf{e}$. A fundamental result of Asmussen and Koole guarantees that BMAPs are dense, in a suitable sense, in the class of point processes on the line \cite{He}. That density justifies their use as a universal arrival model within the Markovian framework.
+
+\subsubsection*{Marked Markovian arrival processes (MMAP)}
+
+When events are of several types (customers of different classes, failures of different severity, packets of different protocols), it is convenient to mark each arrival with a label. A \emph{marked Markovian arrival process} (MMAP) replaces the single matrix $\mathbf{D}_1$ by a family $\{\mathbf{D}_{a}:\ a\in\mathcal{A}\}$, indexed by a finite alphabet of marks $\mathcal{A}$ \cite{He}. The matrix
+\[
+\mathbf{D}_0+\sum_{a\in\mathcal{A}}\mathbf{D}_{a}
+\]
+is still the generator of the underlying chain. The counting process becomes a vector process $(N_a(t))_{a\in\mathcal{A}}$, where $N_a(t)$ records the number of events of type $a$ in $[0,t]$.
+
+MMAPs contain MAPs (an alphabet with a single symbol) and are related to BMAPs (the batch size can be seen as a mark). In reliability, this distinction between marks makes it possible, within a single background process, to separate critical failures from minor ones, or demands of different types that share the same phase dynamics.
+
+\begin{note}
+Both BMAPs and MMAPs inherit the redundancy of representation of MAPs and, with it, the difficulty of parameter fitting. EM methods and joint-moment fitting extend to these classes, at the cost of a substantial increase in dimensionality \cite{Buchholz}. In the application of Chapter~\ref{ch:application} we use only phase-type distributions. MAPs and their extensions provide the framework for the extensions of the model outlined in the Conclusions.
+\end{note}
+
+In summary, absorbing chains have given us phase-type distributions as a flexible model for non-negative times, and MAPs as their natural extension to counting processes with correlation. In the next chapter we bring these tools into the analysis of multi-state systems in reliability.
